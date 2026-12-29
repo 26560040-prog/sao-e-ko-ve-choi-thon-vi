@@ -6,1517 +6,1472 @@
   <title>SAO MAY KO VE CHOI THON VI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-    body, html {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      font-family: 'Quicksand', sans-serif;
-      background: #1a2e22;
-    }
-    .font-title { font-family: 'Playfair Display', serif; }
-    #game-canvas {
-      display: block; width: 100vw; height: 100vh; position: fixed; inset: 0; z-index: 1;
-    }
-    .glass {
-      background: rgba(20, 36, 27, 0.72);
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Be Vietnam Pro', sans-serif; background: #0f2419; color: #f6f3e4; }
+    #game-canvas { display: block; width: 100%; height: 100%; position: fixed; inset: 0; z-index: 0; }
+    .vn-glass {
+      background: linear-gradient(135deg, rgba(16, 48, 34, 0.78), rgba(10, 32, 23, 0.88));
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 232, 179, 0.28);
+      border: 1px solid rgba(235, 200, 110, 0.35);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
     }
-    .glass-light {
-      background: rgba(255, 250, 238, 0.92);
-      backdrop-filter: blur(10px);
-      border: 2px solid #b58c4c;
-      color: #2b2116;
+    .vn-btn {
+      background: linear-gradient(180deg, #e7c067 0%, #c69332 100%);
+      color: #16291e;
+      font-weight: 800;
+      border: 1px solid #f7dfa0;
+      box-shadow: 0 4px 14px rgba(198,147,50,0.35);
+      transition: transform 0.12s ease, filter 0.12s ease;
     }
-    .btn-hue {
-      background: linear-gradient(135deg, #d4a359 0%, #b07a32 100%);
-      color: #fffdf7;
-      border: 1px solid #f5d89e;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
-      transition: transform 0.12s ease, filter 0.15s ease;
+    .vn-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .vn-btn:active { transform: translateY(1px) scale(0.98); }
+    .vn-btn-secondary {
+      background: rgba(25, 72, 50, 0.78);
+      color: #f6f3e4;
+      border: 1px solid rgba(235, 200, 110, 0.45);
+      transition: background 0.15s ease, transform 0.12s ease;
     }
-    .btn-hue:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-hue:active { transform: translateY(1px) scale(0.98); }
-
-    .btn-jade {
-      background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%);
-      color: #e9f5ee;
-      border: 1px solid #74c69d;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      transition: transform 0.12s ease, filter 0.15s ease;
+    .vn-btn-secondary:hover { background: rgba(34, 96, 66, 0.9); }
+    .vn-title {
+      text-shadow: 0 4px 20px rgba(0,0,0,0.75), 0 0 28px rgba(231,192,103,0.45);
+      letter-spacing: 0.04em;
     }
-    .btn-jade:hover { filter: brightness(1.12); transform: translateY(-1px); }
-    .btn-jade:active { transform: scale(0.96); }
-
-    /* Name tag floating above player head in 3rd person */
-    #player-nametag, #partner-nametag {
-      position: fixed; z-index: 15; pointer-events: none;
-      transform: translate(-50%, -100%);
-      white-space: nowrap;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-      transition: opacity 0.15s;
-    }
-
-    /* Mobile D-Pad */
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(231,192,103,0.45); border-radius: 999px; }
     .dpad-btn {
-      background: rgba(255, 248, 225, 0.22);
-      border: 1px solid rgba(255, 232, 179, 0.45);
-      color: #fff8e1;
-      backdrop-filter: blur(4px);
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(16, 48, 34, 0.65);
+      border: 1.5px solid rgba(235, 200, 110, 0.55);
+      color: #f6f3e4; font-size: 18px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 1.15rem;
-      border-radius: 12px;
+      backdrop-filter: blur(6px);
     }
-    .dpad-btn:active {
-      background: rgba(212, 163, 89, 0.65);
-      transform: scale(0.94);
+    .dpad-btn:active, .dpad-btn.active { background: rgba(231, 192, 103, 0.75); color: #11261b; }
+    #prank-vignette {
+      pointer-events: none;
+      position: fixed; inset: 0; z-index: 25;
+      background: radial-gradient(circle, rgba(255,190,80,0.12) 15%, rgba(10,5,15,0.82) 100%);
+      opacity: 0; transition: opacity 0.35s ease;
     }
-
-    /* Subtle pulse for interactive prompt */
-    @keyframes floatY {
+    @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
     }
-    .animate-float { animation: floatY 2.4s ease-in-out infinite; }
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #b58c4c; border-radius: 4px; }
+    .float-slow { animation: floatSlow 3s ease-in-out infinite; }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(231,192,103,0.55); }
+      50% { box-shadow: 0 0 18px 4px rgba(231,192,103,0.8); }
+    }
+    .pulse-gold { animation: pulseGold 1.8s infinite; }
   </style>
 </head>
 <body>
-
-  <!-- Three.js WebGL Canvas -->
+  <!-- 3D Canvas -->
   <canvas id="game-canvas"></canvas>
+  <div id="prank-vignette"></div>
 
-  <!-- Floating 3D Name Tags -->
-  <div id="player-nametag" class="hidden px-2.5 py-0.5 rounded-full bg-black/55 border border-amber-300/70 text-amber-200 text-xs font-bold tracking-wide"></div>
-  <div id="partner-nametag" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-950/75 border border-emerald-300/70 text-emerald-200 text-[11px] font-bold"></div>
-
-  <!-- Toast / Message Box (No alert()) -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[90%] max-w-md"></div>
-
-  <!-- ==================== LOBBY / START SCREEN ==================== -->
-  <div id="lobby-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-between p-5 sm:p-8 bg-gradient-to-b from-black/35 via-transparent to-black/60 pointer-events-none">
-    <!-- Top Badge -->
-    <div class="w-full flex justify-between items-start pointer-events-auto">
-      <div class="glass px-3.5 py-1.5 rounded-full text-amber-200 text-xs sm:text-sm font-semibold flex items-center gap-2">
-        <span>🌿</span> <span>Thôn Vĩ Dạ • Huế 3D Simulator</span>
+  <!-- LOBBY / START SCREEN -->
+  <div id="lobby-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-between p-5 sm:p-8 pointer-events-none">
+    <div class="text-center mt-4 sm:mt-8 pointer-events-auto">
+      <div class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3 vn-glass text-amber-300">
+        3D Survival Village Simulator
       </div>
-      <div class="glass px-3 py-1.5 rounded-full text-emerald-200 text-xs font-semibold hidden sm:block">
-        5 Vòng • Sinh tồn • Cortis Partner
-      </div>
-    </div>
-
-    <!-- Center Title -->
-    <div class="text-center my-auto px-3">
-      <p class="text-amber-200 tracking-[0.25em] uppercase text-xs sm:text-sm font-bold mb-2 drop-shadow-md">
-        “Sao anh không về chơi thôn Vĩ?”
-      </p>
-      <h1 class="font-title text-4xl sm:text-6xl md:text-7xl font-bold text-amber-50 drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] leading-tight">
-        SAO MAY KO VE<br/>CHOI THON VI
+      <h1 class="vn-title text-3xl sm:text-5xl md:text-6xl font-extrabold text-amber-100 leading-tight">
+        SAO MAY KO VE<br class="sm:hidden"> CHOI THON VI
       </h1>
-      <p class="text-emerald-100/90 text-xs sm:text-base mt-3 max-w-lg mx-auto drop-shadow">
-        Nhập vai dạo bước vườn cau, chèo thuyền sông Hương, sinh tồn ngày đêm và tìm kho báu cùng các thành viên <span class="text-amber-300 font-bold">Cortis</span>!
+      <p class="mt-2 text-emerald-100/90 text-xs sm:text-base max-w-md mx-auto drop-shadow">
+        Khám phá làng Vĩ Dạ mướt xanh, sinh tồn qua 5 vòng kho báu cùng các thành viên CORTIS!
       </p>
-
-      <!-- Main Lobby Buttons -->
-      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 pointer-events-auto">
-        <button id="btn-play-now" class="btn-hue px-9 py-3.5 rounded-2xl text-base sm:text-lg font-bold tracking-wide w-56 sm:w-auto">
-          ▶ CHƠI NGAY
-        </button>
-        <button id="btn-open-skins" class="btn-jade px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold w-56 sm:w-auto">
-          👘 SKINS (<span id="skin-count-badge">2/12</span>)
-        </button>
-        <button id="btn-open-settings" class="glass px-6 py-3.5 rounded-2xl text-amber-100 hover:bg-white/10 text-sm sm:text-base font-bold w-56 sm:w-auto transition">
-          ⚙ CÀI ĐẶT
-        </button>
-      </div>
     </div>
 
-    <!-- Bottom Controls Hint -->
-    <div class="glass px-4 py-2 rounded-2xl text-amber-100/90 text-[11px] sm:text-xs text-center pointer-events-auto">
-      <b>PC:</b> WASD / Mũi tên di chuyển • Space nhảy • 1/2/3 đổi góc nhìn • E tương tác • B túi đồ &nbsp;|&nbsp;
-      <b>Mobile:</b> D-pad trái • Nhảy/Dùng phải
+    <div class="w-full max-w-sm vn-glass rounded-3xl p-5 sm:p-6 pointer-events-auto mb-3 sm:mb-6">
+      <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Tên nhân vật</label>
+      <input id="player-name-input" type="text" maxlength="18" value="Khách Vĩ Dạ"
+        class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/75 border border-amber-300/40 text-amber-50 font-semibold focus:outline-none focus:border-amber-300 mb-4" />
+
+      <div class="flex gap-2 mb-3">
+        <button id="gender-male-btn" class="flex-1 py-2 rounded-xl text-sm font-bold vn-btn">♂ Nam</button>
+        <button id="gender-female-btn" class="flex-1 py-2 rounded-xl text-sm font-bold vn-btn-secondary">♀ Nữ</button>
+      </div>
+
+      <button id="btn-play-now" class="w-full py-3.5 rounded-2xl text-lg tracking-wide vn-btn mb-3">
+        PLAY NOW
+      </button>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-open-skins" class="py-2.5 rounded-xl text-sm font-bold vn-btn-secondary">🎭 SKINS</button>
+        <button id="btn-open-settings" class="py-2.5 rounded-xl text-sm font-bold vn-btn-secondary">⚙️ SETTINGS</button>
+      </div>
+      <div class="mt-3 text-center text-[11px] text-emerald-200/80">
+        Đang chọn: <span id="lobby-skin-label" class="text-amber-300 font-bold">Mặc định (Áo Bà Ba)</span>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== IN-GAME HUD ==================== -->
-  <div id="game-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
-    <!-- Top Bar: Left (Bag + Stats), Center (Round & Day/Night Clock), Right (Change View + Pause/Menu) -->
-    <div class="w-full p-2.5 sm:p-4 flex items-start justify-between gap-2">
-      <!-- Top-Left: Bag Button + Survival Bars -->
-      <div class="flex flex-col gap-2 pointer-events-auto">
+  <!-- GAME HUD -->
+  <div id="game-hud" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- Top Bar -->
+    <div class="flex items-start justify-between p-3 sm:p-4 gap-2">
+      <!-- Left: Round + Clock + Hunger -->
+      <div class="vn-glass rounded-2xl px-3.5 py-2.5 pointer-events-auto flex flex-col gap-1.5 min-w-[165px] sm:min-w-[210px]">
+        <div class="flex items-center justify-between gap-3">
+          <span id="hud-round" class="text-xs sm:text-sm font-extrabold text-amber-300">VÒNG 1 / 5</span>
+          <span id="hud-clock" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-950/70 text-amber-100">☀️ 05:00</span>
+        </div>
         <div class="flex items-center gap-2">
-          <!-- Inventory Bag (Bên trái) -->
-          <button id="btn-toggle-bag" class="btn-hue relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center shadow-lg" title="Túi đồ (B)">
-            <span class="text-xl sm:text-2xl leading-none">🎒</span>
-            <span class="text-[9px] font-bold uppercase tracking-tighter">Túi</span>
-            <span id="bag-badge" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border border-white">0</span>
-          </button>
-
-          <!-- HP / Hunger / Round Info -->
-          <div class="glass px-3 py-2 rounded-2xl min-w-[140px] sm:min-w-[180px]">
-            <div class="flex justify-between text-[11px] font-bold text-rose-200 mb-0.5">
-              <span>❤️ Máu</span><span id="hud-hp-text">100/100</span>
-            </div>
-            <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden mb-1.5">
-              <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-red-400 transition-all duration-300" style="width:100%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] font-bold text-amber-200 mb-0.5">
-              <span>🍚 Độ no</span><span id="hud-hunger-text">100/100</span>
-            </div>
-            <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden">
-              <div id="hud-hunger-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width:100%"></div>
-            </div>
+          <span class="text-[11px] font-bold text-emerald-200">🍚</span>
+          <div class="flex-1 h-2.5 bg-emerald-950/80 rounded-full overflow-hidden border border-amber-200/25">
+            <div id="hud-hunger-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
           </div>
+          <span id="hud-hunger-text" class="text-[10px] font-bold w-8 text-right">100%</span>
         </div>
-
-        <!-- Active Perk / Treasure Buff -->
-        <div id="hud-perk" class="hidden glass px-2.5 py-1 rounded-xl text-[11px] text-amber-300 font-semibold max-w-[220px]">
-          ✨ <span id="hud-perk-text"></span>
-        </div>
+        <div id="hud-buffs" class="flex flex-wrap gap-1 empty:hidden"></div>
       </div>
 
-      <!-- Top-Center: Round & Day/Night Timer -->
-      <div class="glass px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl text-center pointer-events-auto">
-        <div class="text-[11px] sm:text-xs font-bold text-amber-300 tracking-wide">
-          VÒNG <span id="hud-round">1</span>/5
-        </div>
-        <div class="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-white mt-0.5">
-          <span id="hud-phase-icon">☀️</span>
-          <span id="hud-phase-label">Buổi sáng</span>
-          <span id="hud-timer" class="text-amber-200 tabular-nums">05:00</span>
-        </div>
-        <div class="text-[10px] text-emerald-200/90 mt-0.5 hidden sm:block">
-          Partner: <b id="hud-partner-name">Eom Seonghyeon</b>
-        </div>
-      </div>
-
-      <!-- Top-Right: Change View (Mobile/PC) + Quick Actions -->
+      <!-- Right: Change View & Menu -->
       <div class="flex flex-col items-end gap-2 pointer-events-auto">
-        <div class="flex items-center gap-1.5">
-          <button id="btn-change-view" class="btn-jade px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg">
-            <span>👁</span>
-            <span id="view-label">Góc nhìn 2</span>
+        <div class="flex gap-1.5">
+          <button id="btn-change-view" class="vn-btn-secondary px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            🎥 <span>Change View</span> <span id="view-badge" class="bg-amber-300 text-emerald-950 px-1.5 rounded text-[10px] font-extrabold">2</span>
           </button>
-          <button id="btn-hud-settings" class="glass w-9 h-9 rounded-xl text-amber-100 flex items-center justify-center hover:bg-white/10" title="Cài đặt">
-            ⚙
-          </button>
-          <button id="btn-hud-lobby" class="glass w-9 h-9 rounded-xl text-amber-100 flex items-center justify-center hover:bg-white/10" title="Về sảnh">
-            🏠
-          </button>
+          <button id="btn-hud-settings" class="vn-btn-secondary p-2 rounded-xl text-sm font-bold" title="Settings">⚙️</button>
+          <button id="btn-hud-menu" class="vn-btn-secondary p-2 rounded-xl text-sm font-bold" title="Lobby">🏠</button>
         </div>
-        <!-- PC view numbers 1 2 3 -->
-        <div class="hidden sm:flex gap-1">
-          <button data-view="1" class="view-pill glass px-2.5 py-0.5 rounded-lg text-[11px] font-bold text-amber-100">1: Mắt</button>
-          <button data-view="2" class="view-pill glass px-2.5 py-0.5 rounded-lg text-[11px] font-bold text-amber-300 border-amber-300">2: Sau</button>
-          <button data-view="3" class="view-pill glass px-2.5 py-0.5 rounded-lg text-[11px] font-bold text-amber-100">3: Trước</button>
+        <div id="hud-treasure-dist" class="vn-glass rounded-xl px-3 py-1 text-[11px] sm:text-xs font-bold text-amber-200">
+          🧭 Kho báu: --m
         </div>
       </div>
     </div>
 
-    <!-- Partner Dialogue Bubble -->
-    <div id="partner-bubble" class="hidden fixed bottom-28 sm:bottom-24 left-1/2 -translate-x-1/2 z-20 glass px-4 py-2.5 rounded-2xl max-w-[92%] sm:max-w-md border border-emerald-300/60 shadow-xl pointer-events-none">
-      <div class="flex items-center gap-2">
-        <span class="text-lg">🧑‍🤝‍🧑</span>
-        <div>
-          <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-            <span id="bubble-partner-name">Eom Seonghyeon</span>
-            <span id="bubble-tag" class="px-1.5 py-0.2 rounded bg-emerald-700/70 text-[9px] text-white">Gợi ý</span>
+    <!-- Collapsible Left Inventory (Túi Đồ) -->
+    <div class="fixed left-3 top-1/2 -translate-y-1/2 z-20 pointer-events-auto flex items-start gap-1.5">
+      <div id="inventory-panel" class="vn-glass rounded-2xl p-2.5 w-36 sm:w-44 transition-all duration-200">
+        <div class="flex items-center justify-between mb-2 pb-1 border-b border-amber-300/20">
+          <span class="text-xs font-extrabold text-amber-300">🎒 TÚI ĐỒ</span>
+          <button id="btn-toggle-inv" class="text-[11px] text-emerald-200 hover:text-amber-200 px-1">◀</button>
+        </div>
+        <div class="flex flex-col gap-1.5 text-xs">
+          <div class="flex items-center justify-between bg-emerald-950/55 px-2.5 py-1.5 rounded-xl">
+            <span>🐟 Cá tươi</span>
+            <span id="inv-fish" class="font-extrabold text-amber-200">0</span>
           </div>
-          <div id="bubble-text" class="text-xs sm:text-sm text-white font-medium"></div>
+          <div class="flex items-center justify-between bg-emerald-950/55 px-2.5 py-1.5 rounded-xl">
+            <span>🍓 Quả/Nấm</span>
+            <span id="inv-berry" class="font-extrabold text-amber-200">0</span>
+          </div>
+          <button id="btn-eat-food" class="flex items-center justify-between bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 px-2.5 py-1.5 rounded-xl transition text-left">
+            <span>🍲 Đồ chín</span>
+            <span id="inv-cooked" class="font-extrabold text-amber-300">1</span>
+          </button>
+          <div class="mt-1 pt-1 border-t border-amber-300/20">
+            <div class="text-[10px] font-bold text-emerald-200/80 mb-1">KHO BÁU (<span id="inv-treasures-count">0</span>/5)</div>
+            <div id="inv-treasures" class="flex flex-wrap gap-1 min-h-[20px] text-sm"></div>
+          </div>
         </div>
       </div>
+      <button id="btn-open-inv" class="hidden vn-glass p-2.5 rounded-xl text-sm font-bold text-amber-300">🎒</button>
     </div>
 
-    <!-- Context Interact Prompt (Center Bottom) -->
-    <div id="interact-prompt" class="hidden fixed bottom-36 sm:bottom-10 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
-      <button id="btn-interact-pc" class="btn-hue px-5 py-2.5 rounded-full text-sm font-bold flex items-center gap-2 animate-float shadow-xl">
-        <span class="bg-black/30 px-2 py-0.5 rounded-md text-xs">E</span>
-        <span id="interact-text">Tương tác</span>
+    <!-- Partner Chat Bubble -->
+    <div id="partner-bubble" class="fixed top-24 left-1/2 -translate-x-1/2 z-20 hidden max-w-[85vw] sm:max-w-md vn-glass rounded-2xl px-4 py-2.5 text-center pointer-events-none float-slow">
+      <div id="partner-bubble-name" class="text-[11px] font-extrabold text-amber-300 mb-0.5"></div>
+      <div id="partner-bubble-text" class="text-xs sm:text-sm text-amber-50"></div>
+    </div>
+
+    <!-- Context Action Prompt (Desktop E / Mobile Tap) -->
+    <div id="action-prompt" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-20 hidden pointer-events-auto">
+      <button id="btn-action" class="vn-btn pulse-gold px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
+        <span id="action-icon">✨</span>
+        <span id="action-text">Tương tác</span>
+        <span class="hidden sm:inline text-xs bg-emerald-950/30 px-1.5 py-0.5 rounded font-bold">[E]</span>
       </button>
     </div>
 
-    <!-- Mobile Controls: Left D-Pad, Right Jump & Use -->
-    <div class="fixed bottom-4 left-4 right-4 flex items-end justify-between pointer-events-none sm:opacity-75">
-      <!-- Left D-Pad -->
-      <div class="grid grid-cols-3 gap-1.5 w-36 h-36 pointer-events-auto">
-        <div></div>
-        <button id="touch-up" class="dpad-btn">▲</button>
-        <div></div>
-        <button id="touch-left" class="dpad-btn">◀</button>
-        <div class="rounded-full bg-white/10 border border-white/15"></div>
-        <button id="touch-right" class="dpad-btn">▶</button>
-        <div></div>
-        <button id="touch-down" class="dpad-btn">▼</button>
-        <div></div>
-      </div>
+    <!-- Toast Notification -->
+    <div id="toast-msg" class="fixed bottom-44 left-1/2 -translate-x-1/2 z-30 hidden vn-glass px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-amber-200 pointer-events-none"></div>
 
-      <!-- Right Action Buttons -->
-      <div class="flex flex-col items-end gap-2.5 pointer-events-auto">
-        <button id="touch-use" class="btn-hue w-16 h-16 rounded-full font-bold text-xs shadow-xl flex flex-col items-center justify-center">
-          <span class="text-lg leading-none">✋</span>
-          <span>DÙNG</span>
-        </button>
-        <button id="touch-jump" class="btn-jade w-20 h-20 rounded-full font-bold text-xs shadow-xl flex flex-col items-center justify-center">
-          <span class="text-xl leading-none">⬆</span>
-          <span>NHẢY</span>
-        </button>
+    <!-- Mobile Touch Controls (D-pad Left, Jump Right) -->
+    <div class="fixed bottom-4 left-4 z-20 pointer-events-auto flex flex-col items-center gap-1 opacity-90">
+      <button class="dpad-btn" data-dir="up">▲</button>
+      <div class="flex gap-1">
+        <button class="dpad-btn" data-dir="left">◀</button>
+        <button class="dpad-btn" data-dir="down">▼</button>
+        <button class="dpad-btn" data-dir="right">▶</button>
       </div>
+    </div>
+
+    <div class="fixed bottom-5 right-5 z-20 pointer-events-auto flex flex-col items-end gap-2">
+      <button id="btn-mobile-jump" class="w-16 h-16 rounded-full vn-btn text-sm font-extrabold flex flex-col items-center justify-center shadow-xl">
+        <span>🦘</span>
+        <span class="text-[10px]">JUMP</span>
+      </button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ENTER PLAYER NAME ==================== -->
-  <div id="modal-name" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-light rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center">
-      <div class="text-3xl mb-1">🌾</div>
-      <h2 class="font-title text-2xl font-bold text-emerald-950">Chào mừng về Thôn Vĩ</h2>
-      <p class="text-sm text-stone-600 mt-1 mb-4">Hãy nhập tên nhân vật của bạn (sẽ hiển thị trên đầu ở góc nhìn 2 & 3):</p>
-      <input id="input-player-name" type="text" maxlength="18" placeholder="Ví dụ: Minh Thư / Gia Bảo..."
-        class="w-full px-4 py-3 rounded-2xl border-2 border-amber-700/40 bg-white text-stone-900 font-bold text-center focus:outline-none focus:border-emerald-700 mb-3" />
-      <div class="flex justify-center gap-2 mb-4">
-        <button id="gender-nam" class="px-4 py-1.5 rounded-xl text-xs font-bold border-2 border-emerald-700 bg-emerald-700 text-white">👦 Nam</button>
-        <button id="gender-nu" class="px-4 py-1.5 rounded-xl text-xs font-bold border-2 border-stone-300 bg-white text-stone-700">👧 Nữ</button>
-      </div>
-      <div class="flex gap-2">
-        <button id="btn-cancel-name" class="flex-1 py-2.5 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm">Quay lại</button>
-        <button id="btn-confirm-name" class="flex-1 btn-hue py-2.5 rounded-2xl font-bold text-sm">Vào chơi 🚀</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: INVENTORY BAG ==================== -->
-  <div id="modal-bag" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-light rounded-3xl p-5 max-w-md w-full shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-amber-900/20 pb-3 mb-3">
-        <h2 class="font-title text-xl font-bold text-emerald-950">🎒 Túi đồ sinh tồn</h2>
-        <button id="btn-close-bag" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 font-bold text-stone-700">✕</button>
-      </div>
-      <div id="bag-items-grid" class="grid grid-cols-1 gap-2 overflow-y-auto scrollbar-thin pr-1 flex-1"></div>
-      <div class="mt-3 pt-3 border-t border-amber-900/20 text-xs text-stone-600 flex justify-between">
-        <span>💡 Mẹo: Đứng gần <b>Bếp lửa</b> nhấn <b>E</b> để nấu đồ sống!</span>
-        <span id="bag-capacity" class="font-bold text-emerald-800">0 vật phẩm</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: SKINS ==================== -->
-  <div id="modal-skins" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-light rounded-3xl p-5 max-w-2xl w-full shadow-2xl max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-amber-900/20 pb-3 mb-3">
+  <!-- SKINS MODAL -->
+  <div id="skins-modal" class="fixed inset-0 z-40 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="vn-glass rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-amber-300/25">
         <div>
-          <h2 class="font-title text-2xl font-bold text-emerald-950">👘 Tủ đồ Skins Thôn Vĩ</h2>
-          <p class="text-xs text-stone-600">Mặc định 2 skins (Nam/Nữ). Qua mỗi vòng nhận thêm 2 skins mới!</p>
+          <h2 class="text-xl font-extrabold text-amber-300">🎭 TỦ ĐỒ THÔN VĨ &amp; CORTIS</h2>
+          <p class="text-xs text-emerald-200/85">Vượt qua từng vòng để mở khóa outfit mới (Nam &amp; Nữ)</p>
         </div>
-        <button id="btn-close-skins" class="w-9 h-9 rounded-full bg-stone-200 hover:bg-stone-300 font-bold text-stone-700">✕</button>
+        <button id="btn-close-skins" class="vn-btn-secondary w-9 h-9 rounded-xl font-bold">✕</button>
       </div>
-      <div id="skins-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto scrollbar-thin pr-1 flex-1"></div>
+      <div class="px-6 pt-3 flex gap-2">
+        <button id="skin-tab-male" class="flex-1 py-2 rounded-xl text-sm font-bold vn-btn">♂ Nam</button>
+        <button id="skin-tab-female" class="flex-1 py-2 rounded-xl text-sm font-bold vn-btn-secondary">♀ Nữ</button>
+      </div>
+      <div id="skins-grid" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: SETTINGS ==================== -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-light rounded-3xl p-6 max-w-sm w-full shadow-2xl">
-      <div class="flex items-center justify-between border-b border-amber-900/20 pb-3 mb-4">
-        <h2 class="font-title text-xl font-bold text-emerald-950">⚙ Cài đặt</h2>
-        <button id="btn-close-settings" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 font-bold text-stone-700">✕</button>
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="vn-glass rounded-3xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-xl font-extrabold text-amber-300">⚙️ CÀI ĐẶT</h2>
+        <button id="btn-close-settings" class="vn-btn-secondary w-9 h-9 rounded-xl font-bold">✕</button>
       </div>
-      <div class="space-y-4">
+      <div class="space-y-5">
         <div>
-          <div class="flex justify-between text-sm font-bold text-stone-800 mb-1">
-            <span>🔊 Âm lượng âm thanh</span>
-            <span id="setting-vol-val">70%</span>
+          <div class="flex justify-between text-sm font-bold mb-1.5">
+            <span>🔊 Âm lượng</span>
+            <span id="val-volume" class="text-amber-300">70%</span>
           </div>
-          <input id="setting-volume" type="range" min="0" max="100" value="70" class="w-full accent-emerald-700" />
+          <input id="setting-volume" type="range" min="0" max="100" value="70" class="w-full accent-amber-400" />
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-stone-800">🔇 Tắt tiếng nhanh</span>
-          <button id="setting-mute" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white">Đang bật</button>
+          <span class="text-sm font-bold">🎵 Hiệu ứng âm thanh (FX)</span>
+          <button id="setting-sfx-toggle" class="vn-btn px-4 py-1.5 rounded-xl text-xs">BẬT</button>
         </div>
         <div>
-          <div class="flex justify-between text-sm font-bold text-stone-800 mb-1">
-            <span>☀️ Độ sáng khung cảnh</span>
-            <span id="setting-bright-val">100%</span>
+          <div class="flex justify-between text-sm font-bold mb-1.5">
+            <span>☀️ Độ sáng màn hình</span>
+            <span id="val-brightness" class="text-amber-300">100%</span>
           </div>
-          <input id="setting-brightness" type="range" min="60" max="150" value="100" class="w-full accent-amber-600" />
+          <input id="setting-brightness" type="range" min="50" max="150" value="100" class="w-full accent-amber-400" />
         </div>
-        <div>
-          <span class="text-sm font-bold text-stone-800 block mb-1.5">🌄 Tông ánh sáng</span>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button data-light="morning" class="light-preset py-2 rounded-xl text-xs font-bold bg-amber-500 text-white">Sáng Huế</button>
-            <button data-light="golden" class="light-preset py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800">Hoàng hôn</button>
-            <button data-light="cool" class="light-preset py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800">Mát mẻ</button>
-          </div>
+        <div class="pt-2 border-t border-amber-300/20 text-xs text-emerald-200/85 space-y-1">
+          <p><strong>Laptop:</strong> WASD / Mũi tên di chuyển, Space nhảy, Kéo chuột xoay góc nhìn, phím <strong>1/2/3</strong> đổi camera, <strong>E</strong> tương tác.</p>
+          <p><strong>Điện thoại:</strong> D-pad trái, nút JUMP phải, kéo màn hình để nhìn xung quanh.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ROUND CLEAR & CHOOSE CORTIS PARTNER ==================== -->
-  <div id="modal-round-clear" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-light rounded-3xl p-6 max-w-lg w-full shadow-2xl text-center max-h-[90vh] overflow-y-auto scrollbar-thin">
-      <div class="text-4xl mb-1">🏆</div>
-      <h2 id="rc-title" class="font-title text-2xl sm:text-3xl font-bold text-emerald-950">Tìm thấy Kho Báu!</h2>
-      <p id="rc-desc" class="text-sm text-stone-700 mt-1"></p>
-
-      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 my-3 text-left text-xs sm:text-sm space-y-1">
-        <div>🎁 <b>Vật phẩm hỗ trợ màn sau:</b> <span id="rc-perk" class="text-amber-800 font-bold"></span></div>
-        <div>👘 <b>Skins mới mở khóa:</b> <span id="rc-skins" class="text-emerald-800 font-bold"></span></div>
+  <!-- ROUND CLEAR / PARTNER SELECT MODAL -->
+  <div id="partner-modal" class="fixed inset-0 z-40 hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="vn-glass rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 text-center border-b border-amber-300/25">
+        <div id="round-clear-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-xs font-extrabold mb-2">
+          🎉 VƯỢT QUA VÒNG 1!
+        </div>
+        <h2 id="round-clear-title" class="text-xl sm:text-2xl font-extrabold text-amber-100">Bạn đã tìm thấy Kho Báu!</h2>
+        <p id="round-clear-desc" class="text-xs sm:text-sm text-emerald-100/90 mt-1"></p>
       </div>
-
-      <div id="rc-partner-section" class="mt-3 text-left">
-        <h3 class="text-sm font-bold text-emerald-950 mb-2">🤝 Chọn Partner (nhóm Cortis) đồng hành màn sau:</h3>
-        <div id="partner-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div class="p-5 overflow-y-auto custom-scroll">
+        <h3 class="text-sm font-extrabold text-amber-300 uppercase tracking-wider mb-3 text-center">
+          Chọn Partner CORTIS đồng hành vòng tiếp theo
+        </h3>
+        <div id="partners-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
-
-      <button id="btn-next-round" class="btn-hue w-full py-3 rounded-2xl font-bold text-base mt-4">
-        Sang vòng tiếp theo →
-      </button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: GAME OVER ==================== -->
-  <div id="modal-gameover" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-light rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center">
-      <div class="text-4xl mb-2">🥀</div>
-      <h2 class="font-title text-2xl font-bold text-rose-900">Kiệt sức rồi!</h2>
-      <p class="text-sm text-stone-600 mt-1 mb-4">Hãy nhớ ăn uống đầy đủ và nấu chín thức ăn ở bếp lửa để giữ máu nhé.</p>
-      <button id="btn-retry-round" class="btn-hue w-full py-3 rounded-2xl font-bold text-sm">Chơi lại vòng này</button>
+  <!-- VICTORY / GAME OVER MODAL -->
+  <div id="end-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="vn-glass rounded-3xl w-full max-w-md p-6 text-center">
+      <div id="end-icon" class="text-5xl mb-3">🏆</div>
+      <h2 id="end-title" class="text-2xl font-extrabold text-amber-300 mb-2">CHIẾN THẮNG!</h2>
+      <p id="end-desc" class="text-sm text-emerald-100 mb-5"></p>
+      <div class="flex gap-3">
+        <button id="btn-end-retry" class="flex-1 vn-btn py-3 rounded-2xl text-sm">CHƠI LẠI</button>
+        <button id="btn-end-lobby" class="flex-1 vn-btn-secondary py-3 rounded-2xl text-sm font-bold">VỀ SẢNH</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. GAME DATA: SKINS (12 total), CORTIS PARTNERS, PERKS, ITEMS
-    // =========================================================================
-    const SKINS_DATA = [
-      // Mặc định (Round 0 unlocked)
-      { id: 'nam_0', name: 'Áo Bà Ba Xanh', gender: 'Nam', roundUnlock: 0, bodyColor: 0x3b6e5c, pantsColor: 0x222629, hatColor: 0xd9b97e, accent: 0xf4e3b2 },
-      { id: 'nu_0',  name: 'Áo Dài Trắng',  gender: 'Nữ',  roundUnlock: 0, bodyColor: 0xfaf6ee, pantsColor: 0xe8e2d5, hatColor: 0xe6c98a, accent: 0xd97d8a },
-      // Round 1 reward
-      { id: 'nam_1', name: 'Áo Dài Chàm',   gender: 'Nam', roundUnlock: 1, bodyColor: 0x284b63, pantsColor: 0xf4f1ea, hatColor: 0xc9a86a, accent: 0xe6c27a },
-      { id: 'nu_1',  name: 'Áo Dài Tím Huế',gender: 'Nữ',  roundUnlock: 1, bodyColor: 0x8b5e8c, pantsColor: 0xf7f2fa, hatColor: 0xdfc185, accent: 0xf2d1e0 },
-      // Round 2 reward
-      { id: 'nam_2', name: 'Thợ Săn Thôn Vĩ',gender:'Nam', roundUnlock: 2, bodyColor: 0x6b4f3a, pantsColor: 0x2f2822, hatColor: 0x5c4028, accent: 0xd4a359 },
-      { id: 'nu_2',  name: 'Thiếu Nữ Vườn Cau',gender:'Nữ',roundUnlock: 2, bodyColor: 0x6a994e, pantsColor: 0xfdf8ec, hatColor: 0xe4c788, accent: 0xf7e1a0 },
-      // Round 3 reward
-      { id: 'nam_3', name: 'Công Tử Sông Hương',gender:'Nam',roundUnlock:3, bodyColor: 0xc8a156, pantsColor: 0x2c251d, hatColor: 0x3b2f24, accent: 0xfff3c4 },
-      { id: 'nu_3',  name: 'Áo Nhật Bình',  gender: 'Nữ',  roundUnlock: 3, bodyColor: 0xc44d58, pantsColor: 0xf9e6d8, hatColor: 0xd4af37, accent: 0xffe082 },
-      // Round 4 reward
-      { id: 'nam_4', name: 'Học Sĩ Cổ Đô',  gender: 'Nam', roundUnlock: 4, bodyColor: 0x1d3557, pantsColor: 0xe5e5e5, hatColor: 0x14213d, accent: 0xd4af37 },
-      { id: 'nu_4',  name: 'Liên Hoa Tiên', gender: 'Nữ',  roundUnlock: 4, bodyColor: 0xf28482, pantsColor: 0xfefae0, hatColor: 0xf6bd60, accent: 0xffffff },
-      // Round 5 reward (Final)
-      { id: 'nam_5', name: 'Long Bào Hoàng Gia',gender:'Nam',roundUnlock:5, bodyColor: 0xd4a017, pantsColor: 0x7a1c1c, hatColor: 0xffd700, accent: 0xfff5b8 },
-      { id: 'nu_5',  name: 'Phượng Hoàng Thôn Vĩ',gender:'Nữ',roundUnlock:5,bodyColor: 0x9b2226, pantsColor: 0xf4d35e, hatColor: 0xffd700, accent: 0xfff0b3 },
+    // =========================================================
+    // 1. GAME DATA: SKINS (EXACT CORTIS OUTFITS), TREASURES
+    // =========================================================
+    const SKINS = [
+      {
+        id: 'default', name: 'Mặc định (Áo Bà Ba)', unlockRound: 0,
+        desc: 'Áo bà ba nâu/be mộc mạc truyền thống làng Vĩ Dạ.',
+        swatches: ['#8d6748', '#d7be98', '#3e3024'],
+        colors: { top: 0x9c6e46, inner: 0xd9c29c, bottom: 0x3b2f24, shoe: 0x261d15, hair: 0x1d1612, skin: 0xf1c7a5, hat: 0xcfb179, accent: 0x6b4a2e }
+      },
+      {
+        id: 'seonghyeon', name: 'Eom Seonghyeon', unlockRound: 1,
+        desc: 'Blazer caro đỏ đô đậm, áo thun xanh nhạt graphic, quần tây xám than, thắt lưng đinh tán đen.',
+        swatches: ['#4a1c24', '#8fb6e3', '#494e56'],
+        colors: { top: 0x4a1c24, inner: 0x8fb6e3, bottom: 0x494e56, shoe: 0x1b1c20, hair: 0x1f1916, skin: 0xf3cbb0, accent: 0x18181b, pattern: 'plaid_maroon' }
+      },
+      {
+        id: 'keonho', name: 'Ahn Keonho', unlockRound: 2,
+        desc: 'Gile len xám có huy hiệu mặc ngoài sơ mi trắng, băng tay đen, quần caro đỏ rượu.',
+        swatches: ['#7b7f82', '#f2f2f2', '#5b1f29'],
+        colors: { top: 0x7b7f82, inner: 0xf2f2f2, bottom: 0x5b1f29, shoe: 0x1f1a1c, hair: 0x221b18, skin: 0xf4cfb6, accent: 0x141414, pattern: 'vest_patches' }
+      },
+      {
+        id: 'juhoon', name: 'Kim Juhoon', unlockRound: 3,
+        desc: 'Áo bomber xanh rêu nylon, áo thun xám graphic bên trong, quần jeans xám đậm.',
+        swatches: ['#456352', '#a8aeb2', '#26292e'],
+        colors: { top: 0x456352, inner: 0xa8aeb2, bottom: 0x26292e, shoe: 0x18191c, hair: 0x2c221d, skin: 0xf2c9ac, accent: 0x32473b, pattern: 'bomber' }
+      },
+      {
+        id: 'martin', name: 'Martin Edwards', unlockRound: 4,
+        desc: 'Áo dài tay trắng graphic, quần jeans tối mài rách kèm dây xích, bốt đen.',
+        swatches: ['#f2f4f7', '#1e2736', '#141416'],
+        colors: { top: 0xf2f4f7, inner: 0xf2f4f7, bottom: 0x1e2736, shoe: 0x141416, hair: 0x362a21, skin: 0xf4cdb2, accent: 0xc0c6d0, pattern: 'graphic_white' }
+      },
+      {
+        id: 'james', name: 'James', unlockRound: 5,
+        desc: 'Áo len Nordic xám xanh họa tiết đỏ đô, khăn choàng đỏ-xanh lá, găng nâu, jeans xanh.',
+        swatches: ['#b6c0cc', '#9e1f24', '#3b648f'],
+        colors: { top: 0xb6c0cc, inner: 0x1d4d3e, bottom: 0x3b648f, shoe: 0x4b3b2c, hair: 0x3b2c22, skin: 0xf2c9ad, accent: 0xb02227, pattern: 'nordic' }
+      }
     ];
 
-    const CORTIS_PARTNERS = [
-      { id: 'seonghyeon', name: 'Eom Seonghyeon', color: 0x457b9d, vibe: 'Ấm áp • Hay nhả hint xịn (nhưng vòng khó hơi nhây)' },
-      { id: 'martin',     name: 'Martin',         color: 0x2a9d8f, vibe: 'Năng động • Tốc độ cao, thích dẫn đường' },
-      { id: 'james',      name: 'James',          color: 0xe76f51, vibe: 'Hài hước • Hay trêu chọc lúc đi săn' },
-      { id: 'juhoon',     name: 'Juhoon',         color: 0x8d5a97, vibe: 'Bình tĩnh • Quan sát kho báu rất chuẩn' },
-      { id: 'keonho',     name: 'Keonho',         color: 0xe9c46a, vibe: 'Dễ thương • Thích hái lượm & nấu ăn' },
+    const CORTIS_PARTNERS = SKINS.slice(1).map((s, idx) => ({
+      ...s,
+      hints: [
+        `Đi dọc bờ sông xem có lấp lánh không nào!`,
+        `Đói thì hái quả mọng hoặc câu cá rồi ra đống lửa trại nướng nhé!`,
+        `Kho báu vòng này đang phát ánh vàng gần mấy bụi tre đó!`,
+        `Cẩn thận mấy khúc gỗ lăn và hàng rào tre gai nha!`
+      ],
+      pranks: [
+        `Hehe, nhìn bên kia kìa có ma... đùa thôi! 😜`,
+        `Tớ vừa vấp vào rễ tre, cho tớ níu tay chút!`,
+        `Đứng yên tí đi, tóc cậu dính lá tre rồi nè! 🍃`,
+        `U là trời, gió Thôn Vĩ thổi bay mũ rồi!`
+      ]
+    }));
+
+    const TREASURES = [
+      { round: 1, icon: '🏮', name: 'Đèn lồng Vĩ Dạ', buff: 'Ánh sáng ban đêm rộng và rõ hơn!' },
+      { round: 2, icon: '👟', name: 'Giày tre', buff: 'Tăng +25% tốc độ di chuyển!' },
+      { round: 3, icon: '🎣', name: 'Cần câu ngọc', buff: 'Tăng sản lượng bắt cá & hái lượm (x2)!' },
+      { round: 4, icon: '🍲', name: 'Nồi đất cổ', buff: 'Đồ ăn chín hồi gấp đôi độ no!' },
+      { round: 5, icon: '💎', name: 'Ngọc Vĩ Dạ', buff: 'Kho báu tối thượng – Chiến thắng!' }
     ];
 
-    const ROUND_PERKS = [
-      null,
-      { id: 'speed',   label: 'Giày Cỏ Tốc Hành (+20% tốc độ chạy)' },
-      { id: 'lantern', label: 'Đèn Lồng Huế (+60% tầm sáng ban đêm)' },
-      { id: 'rod',     label: 'Cần Câu Bạc (Câu cá & săn bắn nhận x2 đồ)' },
-      { id: 'compass', label: 'La Bàn Vàng (Luôn chỉ hướng kho báu)' },
-      { id: 'crown',   label: 'Ấn Ký Thôn Vĩ (Vô địch)' }
-    ];
-
-    // =========================================================================
-    // 2. AUDIO ENGINE (Web Audio API - zero external files)
-    // =========================================================================
-    const Sound = {
-      ctx: null,
-      volume: 0.7,
-      muted: false,
+    // =========================================================
+    // 2. WEB AUDIO API SYNTHESIZED SFX
+    // =========================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.volume = 0.7;
+        this.enabled = true;
+      }
       init() {
         if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-      },
-      playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.18, slideTo = null) {
-        if (this.muted || !this.ctx || this.volume <= 0) return;
+      }
+      tone(freq, type, dur, gainVal = 0.15, slideTo = null) {
+        if (!this.enabled || !this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const g = this.ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-        gain.gain.setValueAtTime(gainVal * this.volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      },
-      step()     { this.playTone(90 + Math.random()*25, 0.06, 'triangle', 0.06, 55); },
-      jump()     { this.playTone(190, 0.16, 'sine', 0.14, 390); },
-      pickup()   { this.playTone(520, 0.12, 'sine', 0.14, 780); },
-      cook()     { this.playTone(300, 0.22, 'sawtooth', 0.05, 500); setTimeout(()=>this.playTone(620,0.18,'triangle',0.12),120); },
-      eat()      { this.playTone(340, 0.09, 'triangle', 0.12, 220); setTimeout(()=>this.playTone(460,0.1,'triangle',0.12,620),90); },
-      treasure() { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.playTone(f,0.28,'triangle',0.16),i*110)); },
-      hurt()     { this.playTone(160, 0.22, 'sawtooth', 0.15, 70); },
-      hint()     { this.playTone(660, 0.1, 'sine', 0.1); setTimeout(()=>this.playTone(880,0.16,'sine',0.1),100); },
-      troll()    { this.playTone(380, 0.12, 'square', 0.08, 220); setTimeout(()=>this.playTone(250,0.16,'square',0.08,190),110); }
-    };
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(gainVal * this.volume, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur);
+      }
+      step() { this.tone(110 + Math.random()*30, 'triangle', 0.06, 0.06, 55); }
+      jump() { this.tone(180, 'sine', 0.18, 0.16, 420); }
+      splash() {
+        this.tone(320, 'sine', 0.22, 0.14, 120);
+        setTimeout(() => this.tone(540, 'triangle', 0.14, 0.08, 220), 60);
+      }
+      cook() {
+        for (let i=0;i<3;i++) setTimeout(() => this.tone(800+Math.random()*500, 'sawtooth', 0.08, 0.04, 300), i*80);
+      }
+      pickup() { this.tone(520, 'sine', 0.12, 0.14, 780); }
+      treasure() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.35, 0.18), i * 110));
+      }
+      eat() {
+        this.tone(260, 'sine', 0.1, 0.12, 180);
+        setTimeout(() => this.tone(340, 'sine', 0.12, 0.12, 220), 110);
+      }
+      prank() { this.tone(420, 'sawtooth', 0.25, 0.1, 180); }
+    }
+    const sfx = new SoundFX();
 
-    // =========================================================================
-    // 3. GAME STATE
-    // =========================================================================
+    // =========================================================
+    // 3. GLOBAL GAME STATE
+    // =========================================================
     const state = {
-      mode: 'lobby', // 'lobby' | 'playing' | 'paused' | 'round_clear' | 'gameover'
-      playerName: 'Lữ khách',
-      gender: 'Nam',
-      equippedSkin: 'nam_0',
-      unlockedRound: 0, // unlocks skins where roundUnlock <= unlockedRound
+      mode: 'lobby', // lobby, playing, modal, end
+      playerName: 'Khách Vĩ Dạ',
+      gender: 'male',
+      selectedSkinId: 'default',
+      unlockedRounds: 0, // unlocks skins where unlockRound <= unlockedRounds
       round: 1,
-      maxRounds: 5,
-      partnerId: 'seonghyeon',
-      viewMode: 2, // 1: Eye + 2 hands, 2: Top-down back, 3: Top-down front (see face)
-      hp: 100,
       hunger: 100,
-      perks: [],
-      // Day = 300s (5 mins), Night = 180s (3 mins)
-      isDay: true,
-      phaseTimeLeft: 300,
-      // Settings
+      inv: { fish: 0, berry: 0, cooked: 1, treasures: [] },
+      partnerId: null,
+      cameraView: 2, // 1: First-person, 2: Third-person back, 3: Front-facing
+      dayCycleTime: 0, // 0..480 (0..300 day, 300..480 night)
       brightness: 1.0,
-      lightPreset: 'morning',
-      // Inventory
-      bag: {
-        fish_raw: 0,
-        meat_raw: 0,
-        fruit: 0,
-        cooked_meal: 1
-      },
-      // Player physics
-      pos: new THREE.Vector3(0, 0, 12),
-      velY: 0,
-      yaw: Math.PI, // facing -Z toward village
-      onGround: true,
-      walkCycle: 0,
-      stepTimer: 0,
-      // Partner
-      partnerPos: new THREE.Vector3(2.2, 0, 13),
-      partnerHintTimer: 8,
-      partnerTrollActive: 0,
-      // World interactables
-      interactables: [],
-      obstacles: [],
-      boars: [],
-      treasureMesh: null,
-      treasurePos: new THREE.Vector3(0, 0, -25),
-      activeInteract: null,
-      // Controls
-      keys: {},
-      touch: { up: false, down: false, left: false, right: false }
+      heldItem: null, // null, 'rod', 'berry', 'cooked'
+      playerPos: new THREE.Vector3(0, 0, 14),
+      playerVelY: 0,
+      playerYaw: Math.PI, // facing -Z initially
+      camYaw: Math.PI,
+      camPitch: 0.22,
+      isGrounded: true,
+      lastStepTime: 0,
+      lastHintTime: 0,
+      lastPrankTime: 0,
+      walkCycle: 0
     };
 
-    // =========================================================================
+    const DAY_DUR = 300;
+    const NIGHT_DUR = 180;
+    const FULL_CYCLE = DAY_DUR + NIGHT_DUR;
+
+    // Input state
+    const keys = {};
+    const touchDir = { up: false, down: false, left: false, right: false };
+    let isDraggingLook = false;
+    let lastPointerX = 0, lastPointerY = 0;
+
+    // =========================================================
     // 4. THREE.JS SCENE SETUP
-    // =========================================================================
+    // =========================================================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xcce6d8);
-    scene.fog = new THREE.FogExp2(0xcce6d8, 0.011);
+    scene.background = new THREE.Color(0x9bd6cf);
+    scene.fog = new THREE.FogExp2(0x9bd6cf, 0.014);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
 
     // Lights
-    const hemiLight = new THREE.HemisphereLight(0xfff8e1, 0x3b6e47, 0.9);
+    const hemiLight = new THREE.HemisphereLight(0xeef9f2, 0x335c3a, 0.9);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff1c9, 1.35);
-    sunLight.position.set(35, 55, 25);
+    const sunLight = new THREE.DirectionalLight(0xfff1cc, 1.35);
+    sunLight.position.set(30, 50, 20);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 1024;
     sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 5;
     sunLight.shadow.camera.far = 140;
     const d = 48;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
     scene.add(sunLight);
 
-    // Player Lantern (lights up at night)
-    const playerLight = new THREE.PointLight(0xffb85c, 0, 14, 1.6);
-    scene.add(playerLight);
+    // Sun & Moon Visual Orbs
+    const sunOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(4, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffe484 })
+    );
+    scene.add(sunOrb);
 
-    // Static world group & dynamic round group
-    const worldGroup = new THREE.Group();
-    scene.add(worldGroup);
-    const roundGroup = new THREE.Group();
-    scene.add(roundGroup);
+    const moonOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(3, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xdceeff })
+    );
+    scene.add(moonOrb);
 
-    // Ground
-    const groundGeo = new THREE.PlaneGeometry(140, 140);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x5c8c4c, roughness: 0.95 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    worldGroup.add(ground);
+    // Player Lantern Light (boosted by Round 1 treasure)
+    const lanternLight = new THREE.PointLight(0xffcf70, 0.4, 14);
+    scene.add(lanternLight);
 
-    // Perfume River (Sông Hương) running across X axis around z = -34 to -44
-    const riverGeo = new THREE.PlaneGeometry(140, 16);
-    const riverMat = new THREE.MeshStandardMaterial({
-      color: 0x2a8c82, roughness: 0.2, metalness: 0.25, transparent: true, opacity: 0.9
-    });
-    const river = new THREE.Mesh(riverGeo, riverMat);
-    river.rotation.x = -Math.PI / 2;
-    river.position.set(0, 0.08, -36);
-    worldGroup.add(river);
+    // Campfire Light
+    const campfirePos = new THREE.Vector3(-4, 0, 8);
+    const campfireLight = new THREE.PointLight(0xff7b29, 2.5, 18);
+    campfireLight.position.set(campfirePos.x, 1.6, campfirePos.z);
+    scene.add(campfireLight);
 
-    // Sandy river bank
-    const bankGeo = new THREE.PlaneGeometry(140, 5);
-    const bankMat = new THREE.MeshStandardMaterial({ color: 0xc2b280, roughness: 0.9 });
-    const bank = new THREE.Mesh(bankGeo, bankMat);
-    bank.rotation.x = -Math.PI / 2;
-    bank.position.set(0, 0.03, -27);
-    worldGroup.add(bank);
+    // =========================================================
+    // 5. CHARACTER & NAME SPRITE BUILDERS
+    // =========================================================
+    function makeNameSprite(text) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 110;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      // Rounded translucent pill
+      ctx.fillStyle = 'rgba(12, 38, 27, 0.78)';
+      ctx.strokeStyle = 'rgba(235, 200, 110, 0.85)';
+      ctx.lineWidth = 5;
+      const r = 28, w = 440, h = 68, x = (512 - w) / 2, y = 20;
+      ctx.beginPath();
+      ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+      ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+      ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+      ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Wooden Dock (Bến đò)
-    const dock = new THREE.Mesh(new THREE.BoxGeometry(5, 0.35, 8), new THREE.MeshStandardMaterial({ color: 0x7c5333, roughness: 0.85 }));
-    dock.position.set(-8, 0.2, -29);
-    dock.receiveShadow = true;
-    dock.castShadow = true;
-    worldGroup.add(dock);
+      ctx.font = 'bold 34px "Be Vietnam Pro", sans-serif';
+      ctx.fillStyle = '#fef3c7';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, y + h / 2 + 2);
 
-    // Wooden Sampan Boat (Thuyền gỗ) on Sông Hương
-    const boat = new THREE.Group();
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 5.2), new THREE.MeshStandardMaterial({ color: 0x5e3c23 }));
-    hull.position.y = 0.3;
-    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 2.5, 8, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xc4a46b, side: THREE.DoubleSide }));
-    canopy.rotation.z = Math.PI / 2;
-    canopy.rotation.y = Math.PI / 2;
-    canopy.position.set(0, 0.6, 0);
-    boat.add(hull, canopy);
-    boat.position.set(6, 0.05, -35);
-    worldGroup.add(boat);
-
-    // Village Path
-    const pathGeo = new THREE.PlaneGeometry(4.2, 54);
-    const pathMat = new THREE.MeshStandardMaterial({ color: 0xb89d72, roughness: 0.95 });
-    const pathMesh = new THREE.Mesh(pathGeo, pathMat);
-    pathMesh.rotation.x = -Math.PI / 2;
-    pathMesh.position.set(0, 0.02, -2);
-    worldGroup.add(pathMesh);
-
-    // Traditional Huế House Builder
-    function createHueHouse(x, z, rotY = 0) {
-      const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.5, 5.4), new THREE.MeshStandardMaterial({ color: 0x8a7968 }));
-      base.position.y = 0.25; base.receiveShadow = true;
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 3.0, 4.6), new THREE.MeshStandardMaterial({ color: 0xe3d2b4 }));
-      wall.position.y = 2.0; wall.castShadow = true; wall.receiveShadow = true;
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.1, 0.15), new THREE.MeshStandardMaterial({ color: 0x4f301b }));
-      door.position.set(0, 1.5, 2.32);
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2.6, 4), new THREE.MeshStandardMaterial({ color: 0x8f3a2e, roughness: 0.85 }));
-      roof.position.y = 4.65; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
-      // Lanterns on porch
-      const l1 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffc857 }));
-      l1.position.set(-1.6, 2.9, 2.45);
-      const l2 = l1.clone(); l2.position.x = 1.6;
-      g.add(base, wall, door, roof, l1, l2);
-      g.position.set(x, 0, z);
-      g.rotation.y = rotY;
-      worldGroup.add(g);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(2.4, 0.52, 1);
+      return sprite;
     }
-    createHueHouse(-13, 4, Math.PI * 0.35);
-    createHueHouse(14, -4, -Math.PI * 0.4);
-    createHueHouse(-15, -14, Math.PI * 0.2);
 
-    // Areca Palm (Cây cau) & Bamboo (Tre)
-    function createArecaPalm(x, z) {
-      const g = new THREE.Group();
-      const h = 7 + Math.random() * 2.5;
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, h, 7), new THREE.MeshStandardMaterial({ color: 0x8c7b65 }));
-      trunk.position.y = h / 2; trunk.castShadow = true;
-      g.add(trunk);
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x3b7a3c, side: THREE.DoubleSide });
-      for (let i = 0; i < 6; i++) {
-        const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 2.4), leafMat);
-        leaf.position.y = h;
-        leaf.rotation.y = (i / 6) * Math.PI * 2;
-        leaf.rotation.x = 0.45;
-        leaf.translateZ(1.0);
-        g.add(leaf);
+    function createCharacterMesh(skinObj, gender = 'male', labelText = '') {
+      const group = new THREE.Group();
+      const col = skinObj.colors;
+      const skinMat = new THREE.MeshStandardMaterial({ color: col.skin, roughness: 0.7 });
+      const topMat = new THREE.MeshStandardMaterial({ color: col.top, roughness: 0.75 });
+      const innerMat = new THREE.MeshStandardMaterial({ color: col.inner, roughness: 0.8 });
+      const bottomMat = new THREE.MeshStandardMaterial({ color: col.bottom, roughness: 0.8 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: col.shoe, roughness: 0.6 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: col.hair, roughness: 0.65 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: col.accent || 0x222222, roughness: 0.5 });
+
+      const isFemale = gender === 'female';
+      const bodyW = isFemale ? 0.62 : 0.72;
+
+      // Legs
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), bottomMat);
+      leftLeg.position.set(-0.18, 0.375, 0); leftLeg.castShadow = true;
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), bottomMat);
+      rightLeg.position.set(0.18, 0.375, 0); rightLeg.castShadow = true;
+
+      // Shoes
+      const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.34), shoeMat);
+      leftShoe.position.set(0, -0.34, 0.05); leftLeg.add(leftShoe);
+      const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.34), shoeMat);
+      rightShoe.position.set(0, -0.34, 0.05); rightLeg.add(rightShoe);
+
+      // Female skirt overlay for distinct silhouette
+      if (isFemale) {
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.38, 10), bottomMat);
+        skirt.position.set(0, 0.68, 0); skirt.castShadow = true;
+        group.add(skirt);
       }
-      g.position.set(x, 0, z);
-      worldGroup.add(g);
-    }
-    function createBambooClump(x, z) {
-      const g = new THREE.Group();
-      const stalkMat = new THREE.MeshStandardMaterial({ color: 0x568a3e });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x457530 });
-      for (let i = 0; i < 5; i++) {
-        const h = 5 + Math.random() * 4;
-        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, h, 6), stalkMat);
-        stalk.position.set((Math.random()-0.5)*1.2, h/2, (Math.random()-0.5)*1.2);
-        stalk.rotation.z = (Math.random()-0.5)*0.12;
-        stalk.castShadow = true;
-        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95), leafMat);
-        crown.position.set(stalk.position.x, h - 0.5, stalk.position.z);
-        crown.scale.set(1.2, 0.7, 1.2);
-        g.add(stalk, crown);
+
+      // Torso (outer jacket/top)
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(bodyW, 0.78, 0.38), topMat);
+      torso.position.set(0, 1.12, 0); torso.castShadow = true;
+      group.add(torso);
+
+      // Inner shirt panel (front)
+      const innerPanel = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.46, 0.68, 0.04), innerMat);
+      innerPanel.position.set(0, 0.02, 0.19);
+      torso.add(innerPanel);
+
+      // Outfit-specific signature details
+      if (skinObj.id === 'seonghyeon') {
+        // Studded black belt
+        const belt = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.03, 0.08, 0.4), accentMat);
+        belt.position.set(0, -0.36, 0); torso.add(belt);
+      } else if (skinObj.id === 'keonho') {
+        // Small vest patches
+        const patch = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.03), new THREE.MeshStandardMaterial({ color: 0x2b6cb0 }));
+        patch.position.set(0.18, 0.12, 0.21); torso.add(patch);
+      } else if (skinObj.id === 'martin') {
+        // Waist chain accent
+        const chain = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.02, 6, 14), accentMat);
+        chain.position.set(0.2, -0.35, 0.12); chain.rotation.x = 0.6; torso.add(chain);
+      } else if (skinObj.id === 'james') {
+        // Red & green scarf
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.09, 8, 16), new THREE.MeshStandardMaterial({ color: 0x9e1f24 }));
+        scarf.position.set(0, 0.38, 0); scarf.rotation.x = Math.PI / 2; torso.add(scarf);
+        const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.55, 0.06), new THREE.MeshStandardMaterial({ color: 0x1e5c40 }));
+        scarfTail.position.set(0.12, 0.08, 0.22); torso.add(scarfTail);
       }
-      g.position.set(x, 0, z);
-      worldGroup.add(g);
-    }
-    [[-6,10],[7,9],[-7,-3],[8,-10],[-20,-2],[22,-15],[18,10],[-22,12],[12,18],[-12,20]].forEach(([x,z]) => createArecaPalm(x,z));
-    [[-26,-6],[-25,4],[-24,18],[25,0],[26,12],[24,-18],[-18,-22],[18,-22],[0,26],[-8,25],[9,24]].forEach(([x,z]) => createBambooClump(x,z));
 
-    // Campfire / Clay Stove (Bếp lửa) at village center
-    const campfire = new THREE.Group();
-    const stoneRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.18, 6, 8), new THREE.MeshStandardMaterial({ color: 0x6b6b6b }));
-    stoneRing.rotation.x = Math.PI / 2; stoneRing.position.y = 0.14;
-    const fireMesh = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 6), new THREE.MeshBasicMaterial({ color: 0xff7b00 }));
-    fireMesh.position.y = 0.55;
-    const fireLight = new THREE.PointLight(0xff8c2a, 1.6, 12);
-    fireLight.position.y = 1.1;
-    campfire.add(stoneRing, fireMesh, fireLight);
-    campfire.position.set(4.5, 0, 4.5);
-    worldGroup.add(campfire);
+      // Arms
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.66, 0.21), topMat);
+      leftArm.position.set(-(bodyW/2 + 0.13), 1.12, 0); leftArm.castShadow = true;
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.66, 0.21), topMat);
+      rightArm.position.set(bodyW/2 + 0.13, 1.12, 0); rightArm.castShadow = true;
 
-    // Fireflies for Night Mode
-    const fireflyCount = 60;
-    const ffGeo = new THREE.BufferGeometry();
-    const ffPos = new Float32Array(fireflyCount * 3);
-    for (let i = 0; i < fireflyCount; i++) {
-      ffPos[i*3]   = (Math.random() - 0.5) * 60;
-      ffPos[i*3+1] = 0.8 + Math.random() * 3.5;
-      ffPos[i*3+2] = (Math.random() - 0.5) * 50 - 5;
-    }
-    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
-    const ffMat = new THREE.PointsMaterial({ color: 0xffee66, size: 0.25, transparent: true, opacity: 0 });
-    const fireflies = new THREE.Points(ffGeo, ffMat);
-    scene.add(fireflies);
+      // Hands / Gloves
+      const handMat = skinObj.id === 'james' ? new THREE.MeshStandardMaterial({ color: 0x5c3e26 }) : skinMat;
+      const lh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), handMat);
+      lh.position.set(0, -0.34, 0); leftArm.add(lh);
+      const rh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), handMat);
+      rh.position.set(0, -0.34, 0); rightArm.add(rh);
 
-    // =========================================================================
-    // 5. CHARACTER & PARTNER MESHES (+ First-Person Hands)
-    // =========================================================================
-    function buildCharacterMesh(skinObj, isPlayer = false) {
-      const g = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: skinObj.bodyColor, roughness: 0.7 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: skinObj.pantsColor, roughness: 0.8 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d });
-      const hatMat = new THREE.MeshStandardMaterial({ color: skinObj.hatColor });
+      // Keonho armband
+      if (skinObj.id === 'keonho') {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.12, 0.23), accentMat);
+        band.position.set(0, 0.12, 0); rightArm.add(band);
+      }
 
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.95, 0.42), bodyMat);
-      torso.position.y = 1.25; torso.castShadow = true;
-      torso.name = 'torso';
+      // Head
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.54, 0.54), skinMat);
+      head.position.set(0, 1.79, 0); head.castShadow = true;
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), skinMat);
-      head.position.y = 2.02; head.castShadow = true;
-
-      // Eyes (front is +Z local)
+      // Eyes & Smile
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), eyeMat);
-      eyeL.position.set(-0.11, 2.06, 0.28);
-      const eyeR = eyeL.clone(); eyeR.position.x = 0.11;
+      const le = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeMat);
+      le.position.set(-0.12, 0.04, 0.27); head.add(le);
+      const re = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeMat);
+      re.position.set(0.12, 0.04, 0.27); head.add(re);
 
-      // Nón lá (conical hat)
-      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.34, 14), hatMat);
-      hat.position.y = 2.34; hat.castShadow = true;
-      hat.name = 'hat';
+      // Hair
+      const hairCap = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.22, 0.58), hairMat);
+      hairCap.position.set(0, 0.22, -0.02); head.add(hairCap);
+      if (isFemale) {
+        const longHair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.62, 0.2), hairMat);
+        longHair.position.set(0, -0.1, -0.22); head.add(longHair);
+      }
 
-      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.78, 0.26), pantsMat);
-      legL.position.set(-0.18, 0.4, 0); legL.name = 'legL';
-      const legR = legL.clone(); legR.position.x = 0.18; legR.name = 'legR';
+      // Default Vietnamese Nón Lá for default skin
+      if (skinObj.id === 'default') {
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.28, 12), new THREE.MeshStandardMaterial({ color: 0xe6ca8c, roughness: 0.8 }));
+        hat.position.set(0, 0.42, 0); head.add(hat);
+      }
 
-      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.72, 0.2), bodyMat);
-      armL.position.set(-0.48, 1.28, 0); armL.name = 'armL';
-      const armR = armL.clone(); armR.position.x = 0.48; armR.name = 'armR';
+      group.add(leftLeg, rightLeg, leftArm, rightArm, head);
 
-      g.add(torso, head, eyeL, eyeR, hat, legL, legR, armL, armR);
-      return g;
+      // Floating Name Label
+      let nameSprite = null;
+      if (labelText) {
+        nameSprite = makeNameSprite(labelText);
+        nameSprite.position.set(0, 2.55, 0);
+        group.add(nameSprite);
+      }
+
+      group.userData = { leftLeg, rightLeg, leftArm, rightArm, head, nameSprite };
+      return group;
     }
 
-    let playerMesh = buildCharacterMesh(SKINS_DATA[0], true);
-    scene.add(playerMesh);
-
-    // First-person 2 hands attached to camera
+    // First-Person View Hands Group (attached to camera)
     const fpHands = new THREE.Group();
-    const fpSkinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d });
-    const fpSleeveMat = new THREE.MeshStandardMaterial({ color: SKINS_DATA[0].bodyColor });
-    const fpHandL = new THREE.Group();
-    fpHandL.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.45), fpSleeveMat));
-    const palmL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), fpSkinMat);
-    palmL.position.set(0, 0, -0.25); fpHandL.add(palmL);
-    fpHandL.position.set(-0.34, -0.32, -0.55);
-
-    const fpHandR = fpHandL.clone();
-    fpHandR.position.set(0.34, -0.32, -0.55);
-    fpHands.add(fpHandL, fpHandR);
-    fpHands.visible = false;
+    const fpSkinMat = new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.7 });
+    const fpLeftHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.42), fpSkinMat);
+    fpLeftHand.position.set(-0.38, -0.32, -0.58);
+    const fpRightHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.42), fpSkinMat);
+    fpRightHand.position.set(0.38, -0.32, -0.58);
+    // Fishing rod in right hand (shown when near river or active)
+    const fpRod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 0.9, 6), new THREE.MeshStandardMaterial({ color: 0x6b4a2e }));
+    fpRod.position.set(0, 0.18, -0.35); fpRod.rotation.x = Math.PI / 3;
+    fpRod.visible = false;
+    fpRightHand.add(fpRod);
+    fpHands.add(fpLeftHand, fpRightHand);
     camera.add(fpHands);
     scene.add(camera);
 
-    let partnerMesh = buildCharacterMesh({ bodyColor: 0x457b9d, pantsColor: 0x1d3557, hatColor: 0xd9c282 }, false);
-    scene.add(partnerMesh);
+    let playerMesh = null;
+    let partnerMesh = null;
 
-    function applyEquippedSkin() {
-      const skin = SKINS_DATA.find(s => s.id === state.equippedSkin) || SKINS_DATA[0];
-      scene.remove(playerMesh);
-      playerMesh = buildCharacterMesh(skin, true);
-      playerMesh.position.copy(state.pos);
+    function rebuildPlayerMesh() {
+      if (playerMesh) scene.remove(playerMesh);
+      const skin = SKINS.find(s => s.id === state.selectedSkinId) || SKINS[0];
+      playerMesh = createCharacterMesh(skin, state.gender, state.playerName);
+      playerMesh.position.copy(state.playerPos);
       scene.add(playerMesh);
-      fpSleeveMat.color.setHex(skin.bodyColor);
+      // Match first-person glove/skin tint
+      fpSkinMat.color.setHex(skin.id === 'james' ? 0x5c3e26 : skin.colors.skin);
     }
 
-    function applyPartnerMesh() {
-      const p = CORTIS_PARTNERS.find(x => x.id === state.partnerId) || CORTIS_PARTNERS[0];
-      scene.remove(partnerMesh);
-      partnerMesh = buildCharacterMesh({ bodyColor: p.color, pantsColor: 0x222222, hatColor: 0xe6c98a }, false);
-      partnerMesh.position.copy(state.partnerPos);
+    function rebuildPartnerMesh() {
+      if (partnerMesh) { scene.remove(partnerMesh); partnerMesh = null; }
+      if (!state.partnerId) return;
+      const p = CORTIS_PARTNERS.find(x => x.id === state.partnerId);
+      if (!p) return;
+      partnerMesh = createCharacterMesh(p, 'male', p.name);
+      partnerMesh.position.set(state.playerPos.x + 2, 0, state.playerPos.z + 1.5);
       scene.add(partnerMesh);
-      document.getElementById('hud-partner-name').textContent = p.name;
-      document.getElementById('bubble-partner-name').textContent = p.name;
     }
 
-    // =========================================================================
-    // 6. ROUND GENERATOR (Progressive Obstacles, Food, Treasure Chest)
-    // =========================================================================
-    function clearRoundGroup() {
-      while (roundGroup.children.length > 0) roundGroup.remove(roundGroup.children[0]);
-      state.interactables = [];
-      state.obstacles = [];
-      state.boars = [];
+    // =========================================================
+    // 6. THÔN VĨ 3D VILLAGE ENVIRONMENT
+    // =========================================================
+    // Ground
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x3f7a44, roughness: 0.95 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Glistening River (running along X axis at z = 0..8)
+    const riverMat = new THREE.MeshStandardMaterial({
+      color: 0x2a8fa1, roughness: 0.18, metalness: 0.35, transparent: true, opacity: 0.88
+    });
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(140, 9), riverMat);
+    river.rotation.x = -Math.PI / 2;
+    river.position.set(0, 0.03, -2);
+    scene.add(river);
+
+    // Wooden Arched Bridge over river
+    const bridgeGroup = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a4e2b, roughness: 0.85 });
+    for (let i = -5; i <= 5; i++) {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 0.95), woodMat);
+      plank.position.set(0, 0.18 + Math.cos(i * 0.25) * 0.38, -2 + i * 0.92);
+      plank.castShadow = true; plank.receiveShadow = true;
+      bridgeGroup.add(plank);
     }
+    [-1.9, 1.9].forEach(x => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 10.5), woodMat);
+      rail.position.set(x, 1.25, -2); bridgeGroup.add(rail);
+      for (let z = -6; z <= 2; z += 2.6) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.2, 0.16), woodMat);
+        post.position.set(x, 0.7, z); bridgeGroup.add(post);
+      }
+    });
+    scene.add(bridgeGroup);
+
+    // Stone Path
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9ca094, roughness: 0.9 });
+    for (let z = 3; z < 26; z += 2.1) {
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.08, 7), stoneMat);
+      s.position.set((Math.sin(z * 0.4) * 0.6), 0.04, z);
+      s.receiveShadow = true;
+      scene.add(s);
+    }
+
+    // Traditional Vietnamese Tiled-Roof Houses
+    function buildHouse(x, z, rotY = 0) {
+      const h = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5), new THREE.MeshStandardMaterial({ color: 0xe6d6b5, roughness: 0.9 }));
+      wall.position.y = 1.6; wall.castShadow = true; wall.receiveShadow = true; h.add(wall);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0x8e3b2b, roughness: 0.75 }));
+      roof.position.y = 4.3; roof.rotation.y = Math.PI / 4; roof.castShadow = true; h.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x4d311c }));
+      door.position.set(0, 1.05, 2.5); h.add(door);
+      h.position.set(x, 0, z); h.rotation.y = rotY;
+      scene.add(h);
+    }
+    buildHouse(-13, 18, 0.4);
+    buildHouse(14, 16, -0.5);
+    buildHouse(-16, -15, 0.2);
+
+    // Emerald Bamboo Groves
+    const bambooMat = new THREE.MeshStandardMaterial({ color: 0x2d7a47, roughness: 0.65 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3ea659, roughness: 0.7 });
+    function addBambooCluster(cx, cz) {
+      for (let i = 0; i < 4; i++) {
+        const bx = cx + (Math.random() - 0.5) * 2.2;
+        const bz = cz + (Math.random() - 0.5) * 2.2;
+        const height = 5 + Math.random() * 4;
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, height, 6), bambooMat);
+        stalk.position.set(bx, height / 2, bz); stalk.castShadow = true;
+        scene.add(stalk);
+        const foliage = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.4, 6), leafMat);
+        foliage.position.set(bx, height - 0.5, bz);
+        scene.add(foliage);
+      }
+    }
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const r = 24 + Math.random() * 20;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      if (Math.abs(z + 2) < 6) continue;
+      addBambooCluster(x, z);
+    }
+
+    // Glowing Campfire
+    const fireLogs = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.4, 6), woodMat);
+      log.position.set(campfirePos.x, 0.12, campfirePos.z);
+      log.rotation.z = Math.PI / 2; log.rotation.y = (i * Math.PI) / 4;
+      fireLogs.add(log);
+    }
+    scene.add(fireLogs);
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.45, 1.15, 7),
+      new THREE.MeshBasicMaterial({ color: 0xff922b })
+    );
+    flame.position.set(campfirePos.x, 0.65, campfirePos.z);
+    scene.add(flame);
+
+    // Fireflies (glow brightly at night)
+    const fireflyCount = 45;
+    const fireflyGeo = new THREE.BufferGeometry();
+    const fireflyPos = new Float32Array(fireflyCount * 3);
+    for (let i = 0; i < fireflyCount; i++) {
+      fireflyPos[i*3] = (Math.random() - 0.5) * 60;
+      fireflyPos[i*3+1] = 0.8 + Math.random() * 4.5;
+      fireflyPos[i*3+2] = (Math.random() - 0.5) * 60;
+    }
+    fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
+    const fireflyMat = new THREE.PointsMaterial({ color: 0xffe066, size: 0.35, transparent: true, opacity: 0.0 });
+    const fireflies = new THREE.Points(fireflyGeo, fireflyMat);
+    scene.add(fireflies);
+
+    // Interactive Berries/Mushrooms & Dynamic Round Objects
+    const berrySpots = [
+      new THREE.Vector3(7, 0.4, 12),
+      new THREE.Vector3(-9, 0.4, 11),
+      new THREE.Vector3(11, 0.4, -10),
+      new THREE.Vector3(-8, 0.4, -13),
+      new THREE.Vector3(4, 0.4, -19)
+    ];
+    const berryMeshes = berrySpots.map(p => {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45), new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.4 }));
+      m.position.copy(p); m.castShadow = true;
+      scene.add(m);
+      return { mesh: m, pos: p, cooldown: 0 };
+    });
+
+    // Treasure Chest
+    const treasureGroup = new THREE.Group();
+    const chestBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.8), new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.5 }));
+    chestBody.position.y = 0.35; chestBody.castShadow = true;
+    const chestTrim = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.14, 0.86), new THREE.MeshStandardMaterial({ color: 0xf4c430, metalness: 0.7, roughness: 0.25 }));
+    chestTrim.position.y = 0.65;
+    const chestLight = new THREE.PointLight(0xffd43b, 2.2, 12);
+    chestLight.position.y = 1.4;
+    treasureGroup.add(chestBody, chestTrim, chestLight);
+    scene.add(treasureGroup);
+
+    const ROUND_TREASURE_POS = [
+      new THREE.Vector3(8, 0, -10),
+      new THREE.Vector3(-12, 0, -12),
+      new THREE.Vector3(15, 0, -18),
+      new THREE.Vector3(-15, 0, -22),
+      new THREE.Vector3(0, 0, -28)
+    ];
+
+    // Dynamic Obstacles Container
+    const obstaclesGroup = new THREE.Group();
+    scene.add(obstaclesGroup);
+    let movingObstacles = [];
 
     function setupRound(roundNum) {
-      clearRoundGroup();
       state.round = roundNum;
-      state.hp = 100;
-      state.hunger = 100;
-      state.isDay = true;
-      state.phaseTimeLeft = 300; // 5 minutes day
-      state.pos.set(0, 0, 12);
-      state.partnerPos.set(2.2, 0, 13);
-      state.yaw = Math.PI;
-      state.partnerHintTimer = 5;
+      const tPos = ROUND_TREASURE_POS[Math.min(roundNum - 1, ROUND_TREASURE_POS.length - 1)];
+      treasureGroup.position.copy(tPos);
 
-      // Always add Campfire cooking interaction
-      state.interactables.push({
-        type: 'cook', label: 'Nấu ăn (1 đồ sống → 1 bữa chín)', pos: new THREE.Vector3(4.5, 0, 4.5), radius: 2.8
-      });
-      // Always add Fishing spot at dock
-      state.interactables.push({
-        type: 'fish', label: 'Bắt cá bên bến đò', pos: new THREE.Vector3(-8, 0, -25.5), radius: 3.4
-      });
+      // Clear previous obstacles
+      while (obstaclesGroup.children.length > 0) obstaclesGroup.remove(obstaclesGroup.children[0]);
+      movingObstacles = [];
 
-      // Spawn Forage spots (fruits / bamboo shoots)
-      const forageCount = 5;
-      for (let i = 0; i < forageCount; i++) {
-        const fx = (Math.random() - 0.5) * 34;
-        const fz = -20 + Math.random() * 34;
-        const bush = new THREE.Group();
-        const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65), new THREE.MeshStandardMaterial({ color: 0x3f8f41 }));
-        b.position.y = 0.55;
-        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff595e }));
-        fruit.position.set(0.25, 0.9, 0.3);
-        bush.add(b, fruit);
-        bush.position.set(fx, 0, fz);
-        roundGroup.add(bush);
-        state.interactables.push({
-          type: 'forage', label: 'Hái lượm trái cây / măng rừng', pos: new THREE.Vector3(fx, 0, fz), radius: 2.5, mesh: bush, used: false
-        });
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x6c757d, roughness: 0.9 });
+      const thornMat = new THREE.MeshStandardMaterial({ color: 0x4b5c2b, roughness: 0.85 });
+      const logMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+
+      // Static rocks & thorny fences scaling with round
+      const count = 2 + roundNum * 2;
+      for (let i = 0; i < count; i++) {
+        const isFence = i % 2 === 1 && roundNum >= 2;
+        const m = isFence
+          ? new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 0.5), thornMat)
+          : new THREE.Mesh(new THREE.DodecahedronGeometry(0.85), rockMat);
+        const ox = (Math.random() - 0.5) * 26;
+        const oz = -8 - Math.random() * 18;
+        m.position.set(ox, isFence ? 0.55 : 0.6, oz);
+        m.castShadow = true;
+        obstaclesGroup.add(m);
       }
 
-      // Spawn Wild Boars / Critters for Hunting (more & faster in higher rounds)
-      const boarCount = 2 + roundNum;
-      for (let i = 0; i < boarCount; i++) {
-        const bx = (Math.random() - 0.5) * 36;
-        const bz = -18 + Math.random() * 28;
-        const boar = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 1.3), new THREE.MeshStandardMaterial({ color: 0x543828 }));
-        body.position.y = 0.5; body.castShadow = true;
-        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.28, 0.3), new THREE.MeshStandardMaterial({ color: 0x2b1b12 }));
-        snout.position.set(0, 0.45, 0.72);
-        boar.add(body, snout);
-        boar.position.set(bx, 0, bz);
-        roundGroup.add(boar);
-        const obj = {
-          type: 'hunt', label: 'Săn bắn (Thịt tươi)', pos: boar.position, radius: 2.6, mesh: boar,
-          used: false, vx: (Math.random()-0.5) * (1.2 + roundNum*0.35), vz: (Math.random()-0.5) * (1.2 + roundNum*0.35)
-        };
-        state.boars.push(obj);
-        state.interactables.push(obj);
+      // Moving rolling logs for rounds >= 2
+      const movCount = roundNum - 1;
+      for (let i = 0; i < movCount; i++) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 3.2, 8), logMat);
+        log.rotation.z = Math.PI / 2;
+        const baseZ = -10 - i * 4.5;
+        log.position.set(0, 0.45, baseZ);
+        obstaclesGroup.add(log);
+        movingObstacles.push({ mesh: log, baseZ, speed: 1.1 + i * 0.35 + roundNum * 0.15, phase: i * 1.7 });
       }
 
-      // Progressive Obstacles (rocks / bamboo fences)
-      const obsCount = 5 + roundNum * 4;
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x6e706e, roughness: 0.9 });
-      for (let i = 0; i < obsCount; i++) {
-        const ox = (Math.random() - 0.5) * 42;
-        const oz = -22 + Math.random() * 38;
-        if (Math.hypot(ox, oz - 12) < 5) continue; // keep spawn clear
-        const r = 0.8 + Math.random() * 0.9;
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r), rockMat);
-        rock.position.set(ox, r * 0.55, oz);
-        rock.castShadow = true; rock.receiveShadow = true;
-        roundGroup.add(rock);
-        state.obstacles.push({ x: ox, z: oz, r: r + 0.35 });
-      }
-
-      // Hidden Treasure Chest (further & trickier each round)
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 14 + roundNum * 3.2;
-      let tx = Math.cos(angle) * Math.min(dist, 24);
-      let tz = -4 + Math.sin(angle) * 18;
-      tz = Math.max(-24, Math.min(18, tz));
-      state.treasurePos.set(tx, 0, tz);
-
-      const chest = new THREE.Group();
-      const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.85, 0.95), new THREE.MeshStandardMaterial({ color: 0x7c4d21, metalness: 0.25 }));
-      box.position.y = 0.45; box.castShadow = true;
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.16, 1.0), new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.7, roughness: 0.2 }));
-      trim.position.y = 0.78;
-      const glow = new THREE.PointLight(0xffdf6b, 1.5, 9);
-      glow.position.y = 1.2;
-      chest.add(box, trim, glow);
-      chest.position.copy(state.treasurePos);
-      roundGroup.add(chest);
-      state.treasureMesh = chest;
-      state.interactables.push({
-        type: 'treasure', label: 'MỞ KHO BÁU!', pos: state.treasurePos, radius: 2.9, mesh: chest, used: false
-      });
-
-      document.getElementById('hud-round').textContent = roundNum;
-      updateHudUI();
-      showPartnerBubble(
-        roundNum <= 2
-          ? `Chào ${state.playerName}! Vòng ${roundNum} bắt đầu rồi, đi theo mình tìm kho báu nha!`
-          : `Vòng ${roundNum} khó hơn rồi đó ${state.playerName} ơi... cẩn thận mình quậy đó nha!`,
-        roundNum <= 2 ? 'Gợi ý' : 'Đồng hành'
-      );
+      // Update HUD
+      document.getElementById('hud-round').textContent = `VÒNG ${roundNum} / 5`;
+      updateBuffsHUD();
+      showToast(`Bắt đầu Vòng ${roundNum}! Hãy tìm ${TREASURES[roundNum-1].name} ${TREASURES[roundNum-1].icon}`);
     }
 
-    // =========================================================================
-    // 7. UI HELPERS (Toast, Partner Bubble, Inventory, Skins)
-    // =========================================================================
-    function showToast(msg, bg = 'bg-emerald-900/90') {
-      const box = document.createElement('div');
-      box.className = `${bg} text-amber-50 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-xl border border-amber-300/40`;
-      box.textContent = msg;
-      const container = document.getElementById('toast-container');
-      container.appendChild(box);
-      setTimeout(() => { box.style.opacity = '0'; box.style.transition = 'opacity 0.4s'; setTimeout(() => box.remove(), 400); }, 2600);
+    // =========================================================
+    // 7. UI & MODALS LOGIC
+    // =========================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    let bubbleTimeout = null;
-    function showPartnerBubble(text, tag = 'Gợi ý') {
+    function showPartnerBubble(name, text, duration = 4200) {
       const b = document.getElementById('partner-bubble');
-      document.getElementById('bubble-text').textContent = text;
-      const tagEl = document.getElementById('bubble-tag');
-      tagEl.textContent = tag;
-      tagEl.className = tag === 'Quậy'
-        ? 'px-1.5 py-0.2 rounded bg-rose-600 text-[9px] text-white'
-        : 'px-1.5 py-0.2 rounded bg-emerald-700/80 text-[9px] text-white';
+      document.getElementById('partner-bubble-name').textContent = `💬 ${name}`;
+      document.getElementById('partner-bubble-text').textContent = text;
       b.classList.remove('hidden');
-      clearTimeout(bubbleTimeout);
-      bubbleTimeout = setTimeout(() => b.classList.add('hidden'), 5200);
+      clearTimeout(b._t);
+      b._t = setTimeout(() => b.classList.add('hidden'), duration);
     }
 
-    function updateHudUI() {
-      document.getElementById('hud-hp-text').textContent = `${Math.round(state.hp)}/100`;
-      document.getElementById('hud-hp-bar').style.width = `${Math.max(0, state.hp)}%`;
-      document.getElementById('hud-hunger-text').textContent = `${Math.round(state.hunger)}/100`;
-      document.getElementById('hud-hunger-bar').style.width = `${Math.max(0, state.hunger)}%`;
-
-      const totalItems = state.bag.fish_raw + state.bag.meat_raw + state.bag.fruit + state.bag.cooked_meal;
-      document.getElementById('bag-badge').textContent = totalItems;
-
-      const mins = Math.floor(state.phaseTimeLeft / 60);
-      const secs = Math.floor(state.phaseTimeLeft % 60);
-      document.getElementById('hud-timer').textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
-      document.getElementById('hud-phase-icon').textContent = state.isDay ? '☀️' : '🌙';
-      document.getElementById('hud-phase-label').textContent = state.isDay ? 'Buổi sáng' : 'Ban đêm';
-
-      const perkEl = document.getElementById('hud-perk');
-      if (state.perks.length > 0) {
-        perkEl.classList.remove('hidden');
-        document.getElementById('hud-perk-text').textContent = state.perks[state.perks.length - 1].label;
-      } else {
-        perkEl.classList.add('hidden');
-      }
+    function updateInventoryHUD() {
+      document.getElementById('inv-fish').textContent = state.inv.fish;
+      document.getElementById('inv-berry').textContent = state.inv.berry;
+      document.getElementById('inv-cooked').textContent = state.inv.cooked;
+      document.getElementById('inv-treasures-count').textContent = state.inv.treasures.length;
+      const tWrap = document.getElementById('inv-treasures');
+      tWrap.innerHTML = state.inv.treasures.map(t => `<span title="${t.name}">${t.icon}</span>`).join('');
     }
 
-    function renderBagModal() {
-      const grid = document.getElementById('bag-items-grid');
-      grid.innerHTML = '';
-      const defs = [
-        { key: 'cooked_meal', icon: '🍲', name: 'Cơm / Cá Nấu Chín', desc: 'Hồi +40 Độ no, +25 Máu', edible: true },
-        { key: 'fruit',       icon: '🍎', name: 'Trái Cây / Măng Rừng', desc: 'Hồi +18 Độ no', edible: true },
-        { key: 'fish_raw',    icon: '🐟', name: 'Cá Sông Hương (sống)', desc: 'Nấu tại Bếp lửa để ăn ngon hơn', edible: false },
-        { key: 'meat_raw',    icon: '🥩', name: 'Thịt Rừng (sống)', desc: 'Nấu tại Bếp lửa để ăn ngon hơn', edible: false },
-      ];
-      let total = 0;
-      defs.forEach(d => {
-        const count = state.bag[d.key] || 0;
-        total += count;
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-white/90 border border-amber-900/15';
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">${d.icon}</span>
-            <div>
-              <div class="text-sm font-bold text-stone-800">${d.name} <span class="text-emerald-700">x${count}</span></div>
-              <div class="text-[11px] text-stone-500">${d.desc}</div>
-            </div>
-          </div>
-          ${d.edible && count > 0 ? `<button data-eat="${d.key}" class="btn-jade px-3 py-1.5 rounded-xl text-xs font-bold">Ăn</button>` : ''}
-        `;
-        grid.appendChild(row);
-      });
-      document.getElementById('bag-capacity').textContent = `${total} vật phẩm`;
-      grid.querySelectorAll('[data-eat]').forEach(btn => {
-        btn.onclick = () => {
-          const k = btn.dataset.eat;
-          if (state.bag[k] <= 0) return;
-          state.bag[k]--;
-          Sound.eat();
-          if (k === 'cooked_meal') { state.hunger = Math.min(100, state.hunger + 40); state.hp = Math.min(100, state.hp + 25); showToast('🍲 Đã ăn món nấu chín! +40 no, +25 máu'); }
-          else { state.hunger = Math.min(100, state.hunger + 18); showToast('🍎 Đã ăn trái cây! +18 no'); }
-          renderBagModal();
-          updateHudUI();
-        };
-      });
+    function updateBuffsHUD() {
+      const b = document.getElementById('hud-buffs');
+      b.innerHTML = state.inv.treasures.map(t =>
+        `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/35 text-amber-200">${t.icon}</span>`
+      ).join('');
     }
 
     function renderSkinsModal() {
       const grid = document.getElementById('skins-grid');
       grid.innerHTML = '';
-      let unlockedCount = 0;
-      SKINS_DATA.forEach(s => {
-        const unlocked = s.roundUnlock <= state.unlockedRound;
-        if (unlocked) unlockedCount++;
-        const equipped = s.id === state.equippedSkin;
-        const hex = '#' + s.bodyColor.toString(16).padStart(6, '0');
+      SKINS.forEach(s => {
+        const unlocked = s.unlockRound <= state.unlockedRounds;
+        const selected = state.selectedSkinId === s.id;
         const card = document.createElement('div');
-        card.className = `p-3 rounded-2xl border-2 text-center transition ${equipped ? 'border-emerald-700 bg-emerald-50' : unlocked ? 'border-amber-900/20 bg-white' : 'border-stone-300 bg-stone-100 opacity-75'}`;
+        card.className = `rounded-2xl p-3.5 border transition ${selected ? 'bg-amber-500/20 border-amber-300' : 'bg-emerald-950/60 border-amber-200/20'} flex flex-col justify-between`;
+        const swatches = s.swatches.map(hex => `<span class="w-5 h-5 rounded-full border border-white/30 inline-block" style="background:${hex}"></span>`).join('');
         card.innerHTML = `
-          <div class="w-10 h-10 rounded-full mx-auto mb-1.5 border-2 border-white shadow" style="background:${hex}"></div>
-          <div class="text-xs font-bold text-stone-800">${s.name}</div>
-          <div class="text-[10px] text-stone-500 mb-2">${s.gender} • ${s.roundUnlock === 0 ? 'Mặc định' : 'Mở sau vòng ' + s.roundUnlock}</div>
-          ${unlocked
-            ? `<button data-equip="${s.id}" class="w-full py-1.5 rounded-xl text-[11px] font-bold ${equipped ? 'bg-emerald-700 text-white' : 'btn-hue'}">${equipped ? 'Đang mặc' : 'Chọn skin'}</button>`
-            : `<div class="w-full py-1.5 rounded-xl text-[11px] font-bold bg-stone-300 text-stone-600">🔒 Chưa mở</div>`
-          }
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-extrabold text-sm ${unlocked ? 'text-amber-100' : 'text-emerald-200/60'}">${unlocked ? '' : '🔒 '}${s.name}</span>
+              <div class="flex gap-1">${swatches}</div>
+            </div>
+            <p class="text-[11px] text-emerald-100/80 mb-3">${s.desc}</p>
+          </div>
+          <button class="w-full py-1.5 rounded-xl text-xs font-bold ${unlocked ? (selected ? 'vn-btn' : 'vn-btn-secondary') : 'bg-black/40 text-emerald-200/50 cursor-not-allowed'}">
+            ${unlocked ? (selected ? 'ĐANG MẶC' : 'CHỌN SKIN') : `Mở khóa sau Vòng ${s.unlockRound}`}
+          </button>
         `;
+        const btn = card.querySelector('button');
+        if (unlocked) {
+          btn.addEventListener('click', () => {
+            state.selectedSkinId = s.id;
+            document.getElementById('lobby-skin-label').textContent = s.name;
+            rebuildPlayerMesh();
+            renderSkinsModal();
+            sfx.pickup();
+          });
+        }
         grid.appendChild(card);
       });
-      document.getElementById('skin-count-badge').textContent = `${unlockedCount}/12`;
-      grid.querySelectorAll('[data-equip]').forEach(btn => {
-        btn.onclick = () => {
-          state.equippedSkin = btn.dataset.equip;
-          applyEquippedSkin();
-          renderSkinsModal();
-          showToast('👘 Đã đổi trang phục thành công!');
-        };
-      });
     }
 
-    // =========================================================================
-    // 8. INTERACTIONS (Fishing, Hunting, Foraging, Cooking, Treasure)
-    // =========================================================================
-    function triggerInteract() {
-      if (state.mode !== 'playing' || !state.activeInteract) return;
-      const it = state.activeInteract;
-      const bonus = state.perks.some(p => p.id === 'rod') ? 2 : 1;
+    function openPartnerSelectModal(clearedRound) {
+      state.mode = 'modal';
+      const t = TREASURES[clearedRound - 1];
+      document.getElementById('round-clear-badge').textContent = `🎉 VƯỢT QUA VÒNG ${clearedRound}!`;
+      document.getElementById('round-clear-title').textContent = `Nhận được: ${t.icon} ${t.name}`;
+      document.getElementById('round-clear-desc').textContent = `${t.buff} • Đã mở khóa skin mới: ${SKINS[clearedRound]?.name || ''}!`;
 
-      if (it.type === 'fish') {
-        Sound.pickup();
-        state.bag.fish_raw += bonus;
-        showToast(`🐟 Câu được +${bonus} cá sông Hương!`);
-      } else if (it.type === 'forage' && !it.used) {
-        it.used = true;
-        if (it.mesh) it.mesh.visible = false;
-        Sound.pickup();
-        state.bag.fruit += 1;
-        showToast('🍎 Hái được +1 trái cây/măng rừng!');
-      } else if (it.type === 'hunt' && !it.used) {
-        it.used = true;
-        if (it.mesh) it.mesh.visible = false;
-        Sound.pickup();
-        state.bag.meat_raw += bonus;
-        showToast(`🥩 Săn thành công! +${bonus} thịt tươi`);
-      } else if (it.type === 'cook') {
-        if (state.bag.fish_raw > 0) { state.bag.fish_raw--; state.bag.cooked_meal++; Sound.cook(); showToast('🍲 Đã nấu Cá kho Thôn Vĩ!'); }
-        else if (state.bag.meat_raw > 0) { state.bag.meat_raw--; state.bag.cooked_meal++; Sound.cook(); showToast('🍲 Đã nướng Thịt rừng!'); }
-        else showToast('Bạn chưa có cá hoặc thịt sống để nấu!', 'bg-amber-800/95');
-      } else if (it.type === 'treasure' && !it.used) {
-        it.used = true;
-        Sound.treasure();
-        handleRoundClear();
-      }
-      updateHudUI();
-    }
-
-    function handleRoundClear() {
-      state.mode = 'round_clear';
-      if (state.round > state.unlockedRound) state.unlockedRound = state.round;
-      const perk = ROUND_PERKS[state.round];
-      if (perk) state.perks.push(perk);
-
-      const newSkins = SKINS_DATA.filter(s => s.roundUnlock === state.round).map(s => s.name).join(' & ');
-      document.getElementById('rc-title').textContent = state.round >= state.maxRounds ? '🎉 PHÁ ĐẢO THÔN VĨ!' : `🏆 Hoàn thành Vòng ${state.round}!`;
-      document.getElementById('rc-desc').textContent = state.round >= state.maxRounds
-        ? `Chúc mừng ${state.playerName} đã vượt qua cả 5 vòng và thu thập đủ kho báu Thôn Vĩ!`
-        : `Bạn đã tìm thấy rương kho báu vòng ${state.round}!`;
-      document.getElementById('rc-perk').textContent = perk ? perk.label : 'Không';
-      document.getElementById('rc-skins').textContent = newSkins || 'Đã mở đủ 12 skins';
-
-      const pSection = document.getElementById('rc-partner-section');
-      const nextBtn = document.getElementById('btn-next-round');
-      if (state.round >= state.maxRounds) {
-        pSection.classList.add('hidden');
-        nextBtn.textContent = 'Về sảnh chính';
-      } else {
-        pSection.classList.remove('hidden');
-        nextBtn.textContent = `Sang Vòng ${state.round + 1} →`;
-        const grid = document.getElementById('partner-choices-grid');
-        grid.innerHTML = '';
-        CORTIS_PARTNERS.forEach(p => {
-          const selected = p.id === state.partnerId;
-          const btn = document.createElement('button');
-          btn.className = `p-2.5 rounded-2xl border-2 text-left transition ${selected ? 'border-emerald-700 bg-emerald-50' : 'border-stone-200 bg-white'}`;
-          btn.innerHTML = `<div class="text-xs font-bold text-stone-900">${p.name}</div><div class="text-[10px] text-stone-500">${p.vibe}</div>`;
-          btn.onclick = () => {
-            state.partnerId = p.id;
-            grid.querySelectorAll('button').forEach(b => b.className = 'p-2.5 rounded-2xl border-2 text-left transition border-stone-200 bg-white');
-            btn.className = 'p-2.5 rounded-2xl border-2 text-left transition border-emerald-700 bg-emerald-50';
-          };
-          grid.appendChild(btn);
+      const grid = document.getElementById('partners-grid');
+      grid.innerHTML = '';
+      CORTIS_PARTNERS.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'bg-emerald-950/70 border border-amber-300/30 rounded-2xl p-3.5 flex flex-col justify-between';
+        const swatches = p.swatches.map(hex => `<span class="w-4 h-4 rounded-full border border-white/30 inline-block" style="background:${hex}"></span>`).join('');
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm text-amber-200">${p.name}</span>
+              <div class="flex gap-1">${swatches}</div>
+            </div>
+            <p class="text-[11px] text-emerald-100/80 mb-3">${p.desc}</p>
+          </div>
+          <button class="vn-btn w-full py-2 rounded-xl text-xs">CHỌN ĐỒNG HÀNH</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          state.partnerId = p.id;
+          rebuildPartnerMesh();
+          document.getElementById('partner-modal').classList.add('hidden');
+          state.mode = 'playing';
+          state.playerPos.set(0, 0, 14);
+          setupRound(clearedRound + 1);
+          showPartnerBubble(p.name, `Chào ${state.playerName}! Đi cùng tớ tìm kho báu Vòng ${clearedRound + 1} nào!`);
+          sfx.pickup();
         });
-      }
+        grid.appendChild(card);
+      });
+      document.getElementById('partner-modal').classList.remove('hidden');
+    }
+
+    // Event bindings for UI
+    document.getElementById('gender-male-btn').addEventListener('click', () => {
+      state.gender = 'male';
+      document.getElementById('gender-male-btn').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn';
+      document.getElementById('gender-female-btn').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn-secondary';
+      rebuildPlayerMesh();
+    });
+    document.getElementById('gender-female-btn').addEventListener('click', () => {
+      state.gender = 'female';
+      document.getElementById('gender-female-btn').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn';
+      document.getElementById('gender-male-btn').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn-secondary';
+      rebuildPlayerMesh();
+    });
+
+    document.getElementById('btn-play-now').addEventListener('click', () => {
+      sfx.init(); sfx.pickup();
+      const nameVal = document.getElementById('player-name-input').value.trim();
+      state.playerName = nameVal || 'Khách Vĩ Dạ';
+      state.mode = 'playing';
+      state.hunger = 100;
+      state.inv = { fish: 0, berry: 0, cooked: 1, treasures: [] };
+      state.playerPos.set(0, 0, 14);
+      state.dayCycleTime = 0;
+      rebuildPlayerMesh();
+      updateInventoryHUD();
+      setupRound(1);
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-open-skins').addEventListener('click', () => {
       renderSkinsModal();
-      document.getElementById('modal-round-clear').classList.remove('hidden');
+      document.getElementById('skins-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-skins').addEventListener('click', () => document.getElementById('skins-modal').classList.add('hidden'));
+    document.getElementById('skin-tab-male').addEventListener('click', () => {
+      state.gender = 'male'; rebuildPlayerMesh();
+      document.getElementById('skin-tab-male').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn';
+      document.getElementById('skin-tab-female').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn-secondary';
+    });
+    document.getElementById('skin-tab-female').addEventListener('click', () => {
+      state.gender = 'female'; rebuildPlayerMesh();
+      document.getElementById('skin-tab-female').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn';
+      document.getElementById('skin-tab-male').className = 'flex-1 py-2 rounded-xl text-sm font-bold vn-btn-secondary';
+    });
+
+    const openSettings = () => document.getElementById('settings-modal').classList.remove('hidden');
+    document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+    document.getElementById('btn-hud-settings').addEventListener('click', openSettings);
+    document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+
+    document.getElementById('setting-volume').addEventListener('input', (e) => {
+      sfx.volume = e.target.value / 100;
+      document.getElementById('val-volume').textContent = `${e.target.value}%`;
+    });
+    document.getElementById('setting-sfx-toggle').addEventListener('click', (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.target.textContent = sfx.enabled ? 'BẬT' : 'TẮT';
+    });
+    document.getElementById('setting-brightness').addEventListener('input', (e) => {
+      state.brightness = e.target.value / 100;
+      renderer.toneMappingExposure = 1.05 * state.brightness;
+      document.getElementById('val-brightness').textContent = `${e.target.value}%`;
+    });
+
+    document.getElementById('btn-hud-menu').addEventListener('click', () => {
+      state.mode = 'lobby';
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+    });
+
+    function cycleCameraView(v = null) {
+      state.cameraView = v ? v : (state.cameraView % 3) + 1;
+      document.getElementById('view-badge').textContent = state.cameraView;
+      const labels = { 1: 'Góc nhìn thứ 1 (Mắt)', 2: 'Góc nhìn sau lưng', 3: 'Góc nhìn trực diện' };
+      showToast(`🎥 ${labels[state.cameraView]}`);
     }
+    document.getElementById('btn-change-view').addEventListener('click', () => cycleCameraView());
 
-    // =========================================================================
-    // 9. CAMERA VIEWS (1: Eye + 2 Hands, 2: Top-down Back, 3: Top-down Front)
-    // =========================================================================
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      const labels = { 1: 'Góc nhìn 1 (Mắt)', 2: 'Góc nhìn 2 (Sau)', 3: 'Góc nhìn 3 (Trước)' };
-      document.getElementById('view-label').textContent = labels[mode];
-      document.querySelectorAll('.view-pill').forEach(el => {
-        if (Number(el.dataset.view) === mode) el.classList.add('text-amber-300', 'border-amber-300');
-        else el.classList.remove('text-amber-300', 'border-amber-300');
-      });
-    }
+    // Inventory collapse toggle
+    document.getElementById('btn-toggle-inv').addEventListener('click', () => {
+      document.getElementById('inventory-panel').classList.add('hidden');
+      document.getElementById('btn-open-inv').classList.remove('hidden');
+    });
+    document.getElementById('btn-open-inv').addEventListener('click', () => {
+      document.getElementById('inventory-panel').classList.remove('hidden');
+      document.getElementById('btn-open-inv').classList.add('hidden');
+    });
 
-    function updateNameTag(el, worldPos, text) {
-      if (state.mode !== 'playing' || state.viewMode === 1) { el.classList.add('hidden'); return; }
-      const v = worldPos.clone();
-      v.y += 2.75;
-      v.project(camera);
-      if (v.z > 1) { el.classList.add('hidden'); return; }
-      const x = (v.x * 0.5 + 0.5) * window.innerWidth;
-      const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      el.textContent = text;
-      el.classList.remove('hidden');
-    }
+    // Eat cooked food
+    document.getElementById('btn-eat-food').addEventListener('click', () => {
+      if (state.inv.cooked <= 0) { showToast('Hết đồ ăn chín rồi! Hãy nấu ở lửa trại.'); return; }
+      state.inv.cooked--;
+      const hasPot = state.inv.treasures.some(t => t.round === 4);
+      state.hunger = Math.min(100, state.hunger + (hasPot ? 60 : 32));
+      sfx.eat();
+      updateInventoryHUD();
+      showToast(`🍲 Đã ăn đồ chín! +${hasPot ? 60 : 32}% năng lượng`);
+    });
 
-    // =========================================================================
-    // 10. MAIN LOOP
-    // =========================================================================
-    let lastTime = performance.now();
-    let elapsed = 0;
+    document.getElementById('btn-end-retry').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('btn-play-now').click();
+    });
+    document.getElementById('btn-end-lobby').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('btn-hud-menu').click();
+    });
 
-    function animate() {
-      requestAnimationFrame(animate);
-      const now = performance.now();
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      elapsed += dt;
+    // =========================================================
+    // 8. INTERACTIONS & CONTROLS
+    // =========================================================
+    let currentAction = null;
 
-      // Gentle ambient animation
-      boat.position.x = 6 + Math.sin(elapsed * 0.35) * 4;
-      boat.position.y = 0.05 + Math.sin(elapsed * 1.6) * 0.04;
-      fireMesh.scale.y = 0.9 + Math.sin(elapsed * 12) * 0.15;
-      fireLight.intensity = 1.4 + Math.sin(elapsed * 10) * 0.3;
+    function performAction() {
+      if (!currentAction || state.mode !== 'playing') return;
+      sfx.init();
+      const hasRod = state.inv.treasures.some(t => t.round === 3);
+      const yieldAmt = hasRod ? 2 : 1;
 
-      if (state.mode === 'lobby') {
-        // Scenic orbiting camera around Thôn Vĩ
-        const a = elapsed * 0.12;
-        camera.position.set(Math.sin(a) * 26, 9.5, Math.cos(a) * 24);
-        camera.lookAt(0, 1.8, -6);
-        fpHands.visible = false;
-        playerMesh.visible = true;
-        partnerMesh.visible = true;
-        document.getElementById('player-nametag').classList.add('hidden');
-        document.getElementById('partner-nametag').classList.add('hidden');
-        renderer.render(scene, camera);
-        return;
+      if (currentAction.type === 'fish') {
+        state.inv.fish += yieldAmt;
+        sfx.splash();
+        showToast(`🐟 Bắt được ${yieldAmt} cá tươi!`);
+      } else if (currentAction.type === 'berry') {
+        state.inv.berry += yieldAmt;
+        currentAction.target.cooldown = 18;
+        currentAction.target.mesh.visible = false;
+        sfx.pickup();
+        showToast(`🍓 Hái được ${yieldAmt} quả/nấm!`);
+      } else if (currentAction.type === 'cook') {
+        if (state.inv.fish > 0) {
+          state.inv.fish--; state.inv.cooked++;
+          sfx.cook(); showToast('🍲 Nướng xong 1 Cơm cá!');
+        } else if (state.inv.berry > 0) {
+          state.inv.berry--; state.inv.cooked++;
+          sfx.cook(); showToast('🍲 Nướng xong 1 Quả nướng!');
+        } else {
+          showToast('Cần có Cá tươi hoặc Quả/Nấm để nấu!');
+        }
+      } else if (currentAction.type === 'treasure') {
+        sfx.treasure();
+        const tObj = TREASURES[state.round - 1];
+        if (!state.inv.treasures.some(x => x.round === tObj.round)) {
+          state.inv.treasures.push(tObj);
+        }
+        state.unlockedRounds = Math.max(state.unlockedRounds, state.round);
+        updateInventoryHUD();
+        updateBuffsHUD();
+        if (state.round >= 5) {
+          state.mode = 'end';
+          document.getElementById('end-icon').textContent = '🏆';
+          document.getElementById('end-title').textContent = 'ĐẠI CHIẾN THẮNG!';
+          document.getElementById('end-desc').textContent = 'Chúc mừng bạn đã chinh phục cả 5 vòng Thôn Vĩ và mở khóa toàn bộ skin CORTIS!';
+          document.getElementById('end-modal').classList.remove('hidden');
+        } else {
+          openPartnerSelectModal(state.round);
+        }
       }
-
-      if (state.mode === 'playing') {
-        // Day/Night cycle
-        state.phaseTimeLeft -= dt;
-        if (state.phaseTimeLeft <= 0) {
-          state.isDay = !state.isDay;
-          state.phaseTimeLeft = state.isDay ? 300 : 180; // 5m day, 3m night
-          showToast(state.isDay ? '☀️ Bình minh lên trên Thôn Vĩ!' : '🌙 Trời tối rồi! Cẩn thận sương mù và đom đóm...');
-        }
-
-        // Lighting update
-        const presetTint = state.lightPreset === 'golden' ? 0xffd29d : state.lightPreset === 'cool' ? 0xcce8f4 : 0xcce6d8;
-        if (state.isDay) {
-          scene.background.setHex(presetTint);
-          scene.fog.color.setHex(presetTint);
-          scene.fog.density = 0.011;
-          sunLight.intensity = 1.3 * state.brightness;
-          hemiLight.intensity = 0.85 * state.brightness;
-          playerLight.intensity = 0;
-          ffMat.opacity = 0;
-        } else {
-          scene.background.setHex(0x101c26);
-          scene.fog.color.setHex(0x101c26);
-          scene.fog.density = 0.028;
-          sunLight.intensity = 0.28 * state.brightness;
-          hemiLight.intensity = 0.35 * state.brightness;
-          playerLight.intensity = state.perks.some(p => p.id === 'lantern') ? 2.6 : 1.5;
-          ffMat.opacity = 0.85;
-        }
-
-        // Hunger drain
-        state.hunger = Math.max(0, state.hunger - dt * 0.35);
-        if (state.hunger <= 0) {
-          state.hp = Math.max(0, state.hp - dt * 2.5);
-          if (state.hp <= 0) {
-            state.mode = 'gameover';
-            Sound.hurt();
-            document.getElementById('modal-gameover').classList.remove('hidden');
-          }
-        }
-
-        // Player Movement
-        let moveX = 0, moveZ = 0;
-        if (state.keys['KeyW'] || state.keys['ArrowUp'] || state.touch.up) moveZ -= 1;
-        if (state.keys['KeyS'] || state.keys['ArrowDown'] || state.touch.down) moveZ += 1;
-        if (state.keys['KeyA'] || state.keys['ArrowLeft'] || state.touch.left) moveX -= 1;
-        if (state.keys['KeyD'] || state.keys['ArrowRight'] || state.touch.right) moveX += 1;
-
-        const speed = state.perks.some(p => p.id === 'speed') ? 10.5 : 8.2;
-        const moving = moveX !== 0 || moveZ !== 0;
-        if (moving) {
-          const len = Math.hypot(moveX, moveZ);
-          moveX /= len; moveZ /= len;
-          const nextX = state.pos.x + moveX * speed * dt;
-          const nextZ = state.pos.z + moveZ * speed * dt;
-
-          // Boundary & obstacle collision
-          let blocked = Math.abs(nextX) > 29 || nextZ > 24 || nextZ < -26.5;
-          for (const obs of state.obstacles) {
-            if (Math.hypot(nextX - obs.x, nextZ - obs.z) < obs.r) { blocked = true; break; }
-          }
-          if (!blocked) { state.pos.x = nextX; state.pos.z = nextZ; }
-
-          const targetYaw = Math.atan2(moveX, moveZ);
-          let diff = targetYaw - state.yaw;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          state.yaw += diff * 10 * dt;
-
-          state.walkCycle += dt * 11;
-          state.stepTimer -= dt;
-          if (state.stepTimer <= 0 && state.onGround) { Sound.step(); state.stepTimer = 0.36; }
-        } else {
-          state.walkCycle *= 0.85;
-        }
-
-        // Jump physics
-        if ((state.keys['Space']) && state.onGround) {
-          state.velY = 8.4;
-          state.onGround = false;
-          Sound.jump();
-        }
-        state.velY -= 21 * dt;
-        state.pos.y += state.velY * dt;
-        if (state.pos.y <= 0) { state.pos.y = 0; state.velY = 0; state.onGround = true; }
-
-        // Update player mesh & limbs
-        playerMesh.position.copy(state.pos);
-        playerMesh.rotation.y = state.yaw;
-        const swing = Math.sin(state.walkCycle) * 0.5;
-        const lL = playerMesh.getObjectByName('legL'), lR = playerMesh.getObjectByName('legR');
-        const aL = playerMesh.getObjectByName('armL'), aR = playerMesh.getObjectByName('armR');
-        if (lL && lR && aL && aR) {
-          lL.rotation.x = swing; lR.rotation.x = -swing;
-          aL.rotation.x = -swing; aR.rotation.x = swing;
-        }
-        playerLight.position.set(state.pos.x, state.pos.y + 2.2, state.pos.z);
-
-        // Partner AI follow + Hint / Troll logic
-        const pdx = state.pos.x - state.partnerPos.x;
-        const pdz = state.pos.z - state.partnerPos.z;
-        const pdist = Math.hypot(pdx, pdz);
-        if (pdist > 2.8) {
-          state.partnerPos.x += (pdx / pdist) * 6.0 * dt;
-          state.partnerPos.z += (pdz / pdist) * 6.0 * dt;
-          partnerMesh.rotation.y = Math.atan2(pdx, pdz);
-        }
-        partnerMesh.position.copy(state.partnerPos);
-
-        state.partnerHintTimer -= dt;
-        if (state.partnerHintTimer <= 0) {
-          state.partnerHintTimer = 11 + Math.random() * 6;
-          const isTroll = state.round >= 3 && Math.random() < (state.round * 0.14);
-          if (isTroll) {
-            Sound.troll();
-            const trolls = [
-              'Đi hướng ngược lại kìa... à nhầm, mình đùa thôi haha!',
-              'Ê đứng lại chụp hình check-in vườn cau cái đã!',
-              'Hình như kho báu nằm dưới đáy sông Hương á, nhảy thử coi!'
-            ];
-            showPartnerBubble(trolls[Math.floor(Math.random()*trolls.length)], 'Quậy');
-          } else {
-            Sound.hint();
-            const tdx = state.treasurePos.x - state.pos.x;
-            const tdz = state.treasurePos.z - state.pos.z;
-            const dir = Math.abs(tdx) > Math.abs(tdz) ? (tdx > 0 ? 'bên PHẢI (Đông)' : 'bên TRÁI (Tây)') : (tdz > 0 ? 'phía SAU (Nam)' : 'phía TRƯỚC (Bắc)');
-            const dMeters = Math.round(Math.hypot(tdx, tdz));
-            showPartnerBubble(`Mình cảm nhận kho báu ở hướng ${dir}, cách khoảng ${dMeters}m đó!`, 'Gợi ý');
-          }
-        }
-
-        // Moving Boars
-        state.boars.forEach(b => {
-          if (b.used) return;
-          b.pos.x += b.vx * dt; b.pos.z += b.vz * dt;
-          if (Math.abs(b.pos.x) > 25) b.vx *= -1;
-          if (b.pos.z > 20 || b.pos.z < -24) b.vz *= -1;
-          b.mesh.rotation.y = Math.atan2(b.vx, b.vz);
-        });
-
-        // Nearest interactable check
-        let best = null, bestDist = Infinity;
-        for (const it of state.interactables) {
-          if (it.used) continue;
-          const dist = Math.hypot(state.pos.x - it.pos.x, state.pos.z - it.pos.z);
-          if (dist < it.radius && dist < bestDist) { best = it; bestDist = dist; }
-        }
-        state.activeInteract = best;
-        const promptEl = document.getElementById('interact-prompt');
-        if (best) {
-          promptEl.classList.remove('hidden');
-          document.getElementById('interact-text').textContent = best.label;
-        } else {
-          promptEl.classList.add('hidden');
-        }
-
-        // Camera View Modes
-        if (state.viewMode === 1) {
-          // View 1: Eye-level + visible 2 hands
-          playerMesh.visible = false;
-          fpHands.visible = true;
-          const headY = state.pos.y + 1.95;
-          camera.position.set(state.pos.x, headY, state.pos.z);
-          const lookX = state.pos.x + Math.sin(state.yaw) * 10;
-          const lookZ = state.pos.z + Math.cos(state.yaw) * 10;
-          camera.lookAt(lookX, headY - 0.15, lookZ);
-          fpHandL.position.y = -0.32 + Math.sin(state.walkCycle) * 0.04;
-          fpHandR.position.y = -0.32 - Math.sin(state.walkCycle) * 0.04;
-        } else if (state.viewMode === 2) {
-          // View 2: Top-down Behind-the-back
-          playerMesh.visible = true;
-          fpHands.visible = false;
-          camera.position.set(state.pos.x, state.pos.y + 10.5, state.pos.z + 9.2);
-          camera.lookAt(state.pos.x, state.pos.y + 1.3, state.pos.z);
-        } else {
-          // View 3: Top-down Front (see face)
-          playerMesh.visible = true;
-          fpHands.visible = false;
-          camera.position.set(state.pos.x, state.pos.y + 8.5, state.pos.z - 8.5);
-          camera.lookAt(state.pos.x, state.pos.y + 1.4, state.pos.z);
-        }
-
-        // Floating name tags (visible in view 2 & 3)
-        updateNameTag(document.getElementById('player-nametag'), state.pos, state.playerName);
-        const pObj = CORTIS_PARTNERS.find(x => x.id === state.partnerId) || CORTIS_PARTNERS[0];
-        updateNameTag(document.getElementById('partner-nametag'), state.partnerPos, pObj.name);
-
-        updateHudUI();
-      }
-
-      renderer.render(scene, camera);
+      updateInventoryHUD();
     }
 
-    // =========================================================================
-    // 11. EVENT LISTENERS
-    // =========================================================================
+    document.getElementById('btn-action').addEventListener('click', performAction);
+
+    // Keyboard
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (state.mode !== 'playing') return;
+      if (k === '1') cycleCameraView(1);
+      if (k === '2') cycleCameraView(2);
+      if (k === '3') cycleCameraView(3);
+      if (k === 'e') performAction();
+      if (k === ' ' && state.isGrounded) {
+        state.playerVelY = 7.4;
+        state.isGrounded = false;
+        sfx.init(); sfx.jump();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    // Mobile D-pad
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const on = (e) => { e.preventDefault(); sfx.init(); touchDir[dir] = true; btn.classList.add('active'); };
+      const off = (e) => { e.preventDefault(); touchDir[dir] = false; btn.classList.remove('active'); };
+      btn.addEventListener('touchstart', on, { passive: false });
+      btn.addEventListener('touchend', off, { passive: false });
+      btn.addEventListener('mousedown', on);
+      btn.addEventListener('mouseup', off);
+      btn.addEventListener('mouseleave', off);
+    });
+
+    document.getElementById('btn-mobile-jump').addEventListener('click', () => {
+      if (state.mode === 'playing' && state.isGrounded) {
+        state.playerVelY = 7.4;
+        state.isGrounded = false;
+        sfx.init(); sfx.jump();
+      }
+    });
+
+    // Pointer / Touch drag to look around
+    canvas.addEventListener('pointerdown', (e) => {
+      isDraggingLook = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingLook || state.mode !== 'playing') return;
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      lastPointerX = e.clientX; lastPointerY = e.clientY;
+      state.camYaw -= dx * 0.0055;
+      state.camPitch = Math.max(-0.35, Math.min(0.85, state.camPitch + dy * 0.0045));
+    });
+    window.addEventListener('pointerup', () => { isDraggingLook = false; });
+
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    window.addEventListener('keydown', e => {
-      state.keys[e.code] = true;
-      if (state.mode !== 'playing') return;
-      if (e.key === '1') setViewMode(1);
-      if (e.key === '2') setViewMode(2);
-      if (e.key === '3') setViewMode(3);
-      if (e.code === 'KeyE') triggerInteract();
-      if (e.code === 'KeyB') {
-        renderBagModal();
-        document.getElementById('modal-bag').classList.toggle('hidden');
-      }
-    });
-    window.addEventListener('keyup', e => { state.keys[e.code] = false; });
+    // =========================================================
+    // 9. MAIN ANIMATION LOOP
+    // =========================================================
+    const clock = new THREE.Clock();
 
-    // Mobile Touch D-Pad
-    function bindTouch(id, key) {
-      const el = document.getElementById(id);
-      const on = (e) => { e.preventDefault(); state.touch[key] = true; };
-      const off = (e) => { e.preventDefault(); state.touch[key] = false; };
-      el.addEventListener('touchstart', on, { passive: false });
-      el.addEventListener('touchend', off, { passive: false });
-      el.addEventListener('mousedown', on);
-      el.addEventListener('mouseup', off);
-      el.addEventListener('mouseleave', off);
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Campfire flicker
+      flame.scale.set(1 + Math.sin(elapsed * 14) * 0.12, 1 + Math.cos(elapsed * 11) * 0.18, 1);
+      campfireLight.intensity = 2.2 + Math.sin(elapsed * 12) * 0.45;
+
+      // Floating treasure animation
+      treasureGroup.position.y = Math.sin(elapsed * 2.5) * 0.18;
+      treasureGroup.rotation.y += dt * 0.6;
+
+      if (state.mode === 'lobby') {
+        const a = elapsed * 0.16;
+        camera.position.set(Math.sin(a) * 26, 11 + Math.sin(a * 0.7) * 2, Math.cos(a) * 26);
+        camera.lookAt(0, 2, -2);
+        fpHands.visible = false;
+        if (playerMesh) playerMesh.visible = true;
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (state.mode === 'playing') {
+        // Day/Night Cycle (300s Day, 180s Night)
+        state.dayCycleTime = (state.dayCycleTime + dt) % FULL_CYCLE;
+        const isDay = state.dayCycleTime < DAY_DUR;
+        const t = isDay ? state.dayCycleTime / DAY_DUR : (state.dayCycleTime - DAY_DUR) / NIGHT_DUR;
+
+        const sunAngle = isDay ? t * Math.PI : -0.5;
+        sunOrb.position.set(Math.cos(sunAngle) * 65, Math.sin(sunAngle) * 55, -25);
+        moonOrb.position.set(Math.cos(t * Math.PI) * 65, isDay ? -20 : Math.sin(t * Math.PI) * 52, -25);
+        sunLight.position.copy(sunOrb.position);
+
+        if (isDay) {
+          scene.background.setHex(0x9bd6cf);
+          scene.fog.color.setHex(0x9bd6cf);
+          sunLight.intensity = 1.25 * state.brightness;
+          hemiLight.intensity = 0.85 * state.brightness;
+          fireflyMat.opacity = 0;
+        } else {
+          scene.background.setHex(0x10202e);
+          scene.fog.color.setHex(0x10202e);
+          sunLight.intensity = 0.18 * state.brightness;
+          hemiLight.intensity = 0.25 * state.brightness;
+          fireflyMat.opacity = 0.85;
+        }
+
+        const hasLantern = state.inv.treasures.some(x => x.round === 1);
+        lanternLight.position.set(state.playerPos.x, state.playerPos.y + 1.8, state.playerPos.z);
+        lanternLight.intensity = isDay ? 0 : (hasLantern ? 2.6 : 0.9);
+        lanternLight.distance = hasLantern ? 26 : 12;
+
+        // Clock HUD
+        const rem = Math.ceil(isDay ? DAY_DUR - state.dayCycleTime : FULL_CYCLE - state.dayCycleTime);
+        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+        const ss = String(rem % 60).padStart(2, '0');
+        document.getElementById('hud-clock').textContent = `${isDay ? '☀️' : '🌙'} ${mm}:${ss}`;
+
+        // Movement Input
+        let moveX = 0, moveZ = 0;
+        if (keys['w'] || keys['arrowup'] || touchDir.up) moveZ -= 1;
+        if (keys['s'] || keys['arrowdown'] || touchDir.down) moveZ += 1;
+        if (keys['a'] || keys['arrowleft'] || touchDir.left) moveX -= 1;
+        if (keys['d'] || keys['arrowright'] || touchDir.right) moveX += 1;
+
+        const hasBoots = state.inv.treasures.some(x => x.round === 2);
+        const speed = hasBoots ? 9.2 : 7.3;
+
+        let isMoving = false;
+        if (moveX !== 0 || moveZ !== 0) {
+          isMoving = true;
+          const len = Math.hypot(moveX, moveZ);
+          moveX /= len; moveZ /= len;
+          const forward = new THREE.Vector3(-Math.sin(state.camYaw), 0, -Math.cos(state.camYaw));
+          const right = new THREE.Vector3(Math.cos(state.camYaw), 0, -Math.sin(state.camYaw));
+          const dir = new THREE.Vector3().addScaledVector(forward, -moveZ).addScaledVector(right, moveX);
+          state.playerPos.addScaledVector(dir, speed * dt);
+          state.playerYaw = Math.atan2(dir.x, dir.z);
+
+          if (elapsed - state.lastStepTime > 0.34 && state.isGrounded) {
+            state.lastStepTime = elapsed;
+            sfx.step();
+          }
+        }
+
+        // World bounds
+        state.playerPos.x = Math.max(-36, Math.min(36, state.playerPos.x));
+        state.playerPos.z = Math.max(-36, Math.min(30, state.playerPos.z));
+
+        // Gravity & Jump
+        state.playerVelY -= 19.5 * dt;
+        state.playerPos.y += state.playerVelY * dt;
+        if (state.playerPos.y <= 0) {
+          state.playerPos.y = 0; state.playerVelY = 0; state.isGrounded = true;
+        }
+
+        // Moving obstacle animation & gentle knockback
+        movingObstacles.forEach(o => {
+          o.mesh.position.x = Math.sin(elapsed * o.speed + o.phase) * 14;
+          if (state.playerPos.distanceTo(o.mesh.position) < 1.9 && state.playerPos.y < 0.8) {
+            state.playerPos.z += 0.6;
+            state.hunger = Math.max(0, state.hunger - 4);
+          }
+        });
+
+        // Hunger drain
+        state.hunger = Math.max(0, state.hunger - (0.35 + state.round * 0.08) * dt);
+        document.getElementById('hud-hunger-bar').style.width = `${state.hunger}%`;
+        document.getElementById('hud-hunger-text').textContent = `${Math.round(state.hunger)}%`;
+        if (state.hunger <= 0) {
+          state.mode = 'end';
+          document.getElementById('end-icon').textContent = '😫';
+          document.getElementById('end-title').textContent = 'KIỆT SỨC!';
+          document.getElementById('end-desc').textContent = 'Bạn đã hết năng lượng giữa làng Vĩ Dạ. Nhớ bắt cá, hái quả và nấu ăn nhé!';
+          document.getElementById('end-modal').classList.remove('hidden');
+        }
+
+        // Animate Player Mesh
+        if (playerMesh) {
+          playerMesh.position.copy(state.playerPos);
+          playerMesh.rotation.y = state.playerYaw;
+          playerMesh.visible = state.cameraView !== 1;
+          const ud = playerMesh.userData;
+          if (ud.nameSprite) ud.nameSprite.visible = state.cameraView === 2 || state.cameraView === 3;
+          if (isMoving) {
+            state.walkCycle += dt * 10;
+            const swing = Math.sin(state.walkCycle) * 0.55;
+            ud.leftLeg.rotation.x = swing; ud.rightLeg.rotation.x = -swing;
+            ud.leftArm.rotation.x = -swing; ud.rightArm.rotation.x = swing;
+          } else {
+            ud.leftLeg.rotation.x = 0; ud.rightLeg.rotation.x = 0;
+            ud.leftArm.rotation.x = 0; ud.rightArm.rotation.x = 0;
+          }
+        }
+
+        // Partner Follow, Hint & Prank Logic
+        if (partnerMesh && state.partnerId) {
+          const pData = CORTIS_PARTNERS.find(x => x.id === state.partnerId);
+          const targetP = state.playerPos.clone().add(new THREE.Vector3(2.2, 0, 1.8));
+          partnerMesh.position.lerp(targetP, dt * 2.2);
+          partnerMesh.lookAt(state.playerPos.x, partnerMesh.position.y, state.playerPos.z);
+
+          if (elapsed - state.lastHintTime > 16) {
+            state.lastHintTime = elapsed;
+            const hint = pData.hints[Math.floor(Math.random() * pData.hints.length)];
+            showPartnerBubble(pData.name, hint);
+          }
+          if (state.round >= 4 && elapsed - state.lastPrankTime > 22) {
+            state.lastPrankTime = elapsed;
+            const prank = pData.pranks[Math.floor(Math.random() * pData.pranks.length)];
+            showPartnerBubble(pData.name, prank, 3500);
+            sfx.prank();
+            const v = document.getElementById('prank-vignette');
+            v.style.opacity = '1';
+            setTimeout(() => v.style.opacity = '0', 1400);
+          }
+        }
+
+        // Berry respawns & Proximity Action Checks
+        currentAction = null;
+        berryMeshes.forEach(b => {
+          if (b.cooldown > 0) {
+            b.cooldown -= dt;
+            if (b.cooldown <= 0) b.mesh.visible = true;
+          } else if (state.playerPos.distanceTo(b.pos) < 2.6) {
+            currentAction = { type: 'berry', target: b, icon: '🍓', text: 'Hái Quả / Nấm' };
+          }
+        });
+        if (!currentAction && state.playerPos.distanceTo(campfirePos) < 3.2) {
+          currentAction = { type: 'cook', icon: '🍲', text: 'Nấu đồ ăn' };
+        }
+        if (!currentAction && Math.abs(state.playerPos.z + 2) < 5.6 && Math.abs(state.playerPos.x) > 2.4) {
+          currentAction = { type: 'fish', icon: '🎣', text: 'Bắt cá' };
+        }
+        const tDist = state.playerPos.distanceTo(treasureGroup.position);
+        document.getElementById('hud-treasure-dist').textContent = `🧭 Kho báu: ${Math.round(tDist)}m`;
+        if (tDist < 3.0) {
+          currentAction = { type: 'treasure', icon: '💎', text: 'Mở Kho Báu!' };
+        }
+
+        const promptEl = document.getElementById('action-prompt');
+        if (currentAction) {
+          document.getElementById('action-icon').textContent = currentAction.icon;
+          document.getElementById('action-text').textContent = currentAction.text;
+          promptEl.classList.remove('hidden');
+          fpRod.visible = currentAction.type === 'fish';
+        } else {
+          promptEl.classList.add('hidden');
+          fpRod.visible = false;
+        }
+
+        // Camera Modes (1: First-Person, 2: Behind Back, 3: Front-Facing)
+        if (state.cameraView === 1) {
+          fpHands.visible = true;
+          fpHands.position.y = isMoving ? Math.sin(state.walkCycle * 2) * 0.025 : 0;
+          camera.position.set(state.playerPos.x, state.playerPos.y + 1.72, state.playerPos.z);
+          const look = new THREE.Vector3(
+            camera.position.x - Math.sin(state.camYaw) * 5,
+            camera.position.y - Math.sin(state.camPitch) * 3,
+            camera.position.z - Math.cos(state.camYaw) * 5
+          );
+          camera.lookAt(look);
+        } else if (state.cameraView === 2) {
+          fpHands.visible = false;
+          const dist = 7.2;
+          camera.position.set(
+            state.playerPos.x + Math.sin(state.camYaw) * dist,
+            state.playerPos.y + 3.8 + state.camPitch * 3.2,
+            state.playerPos.z + Math.cos(state.camYaw) * dist
+          );
+          camera.lookAt(state.playerPos.x, state.playerPos.y + 1.5, state.playerPos.z);
+        } else {
+          fpHands.visible = false;
+          const dist = 5.2;
+          camera.position.set(
+            state.playerPos.x + Math.sin(state.playerYaw) * dist,
+            state.playerPos.y + 2.7 + state.camPitch * 1.8,
+            state.playerPos.z + Math.cos(state.playerYaw) * dist
+          );
+          camera.lookAt(state.playerPos.x, state.playerPos.y + 1.65, state.playerPos.z);
+        }
+      }
+
+      renderer.render(scene, camera);
     }
-    bindTouch('touch-up', 'up');
-    bindTouch('touch-down', 'down');
-    bindTouch('touch-left', 'left');
-    bindTouch('touch-right', 'right');
 
-    document.getElementById('touch-jump').addEventListener('click', () => {
-      if (state.mode === 'playing' && state.onGround) { state.velY = 8.4; state.onGround = false; Sound.jump(); }
-    });
-    document.getElementById('touch-use').addEventListener('click', triggerInteract);
-    document.getElementById('btn-interact-pc').addEventListener('click', triggerInteract);
-
-    // View toggle buttons
-    document.getElementById('btn-change-view').addEventListener('click', () => {
-      const next = state.viewMode >= 3 ? 1 : state.viewMode + 1;
-      setViewMode(next);
-    });
-    document.querySelectorAll('.view-pill').forEach(b => b.addEventListener('click', () => setViewMode(Number(b.dataset.view))));
-
-    // Lobby & Modals
-    document.getElementById('btn-play-now').addEventListener('click', () => {
-      Sound.init();
-      document.getElementById('modal-name').classList.remove('hidden');
-      document.getElementById('input-player-name').focus();
-    });
-    document.getElementById('btn-cancel-name').addEventListener('click', () => document.getElementById('modal-name').classList.add('hidden'));
-
-    document.getElementById('gender-nam').addEventListener('click', () => {
-      state.gender = 'Nam';
-      state.equippedSkin = 'nam_0';
-      document.getElementById('gender-nam').className = 'px-4 py-1.5 rounded-xl text-xs font-bold border-2 border-emerald-700 bg-emerald-700 text-white';
-      document.getElementById('gender-nu').className = 'px-4 py-1.5 rounded-xl text-xs font-bold border-2 border-stone-300 bg-white text-stone-700';
-    });
-    document.getElementById('gender-nu').addEventListener('click', () => {
-      state.gender = 'Nữ';
-      state.equippedSkin = 'nu_0';
-      document.getElementById('gender-nu').className = 'px-4 py-1.5 rounded-xl text-xs font-bold border-2 border-emerald-700 bg-emerald-700 text-white';
-      document.getElementById('gender-nam').className = 'px-4 py-1.5 rounded-xl text-xs font-bold border-2 border-stone-300 bg-white text-stone-700';
-    });
-
-    document.getElementById('btn-confirm-name').addEventListener('click', () => {
-      const val = document.getElementById('input-player-name').value.trim();
-      state.playerName = val || 'Lữ khách Thôn Vĩ';
-      document.getElementById('modal-name').classList.add('hidden');
-      document.getElementById('lobby-screen').classList.add('hidden');
-      document.getElementById('game-hud').classList.remove('hidden');
-      applyEquippedSkin();
-      applyPartnerMesh();
-      state.mode = 'playing';
-      setupRound(1);
-    });
-
-    // Bag
-    document.getElementById('btn-toggle-bag').addEventListener('click', () => {
-      renderBagModal();
-      document.getElementById('modal-bag').classList.remove('hidden');
-    });
-    document.getElementById('btn-close-bag').addEventListener('click', () => document.getElementById('modal-bag').classList.add('hidden'));
-
-    // Skins
-    document.getElementById('btn-open-skins').addEventListener('click', () => {
-      renderSkinsModal();
-      document.getElementById('modal-skins').classList.remove('hidden');
-    });
-    document.getElementById('btn-close-skins').addEventListener('click', () => document.getElementById('modal-skins').classList.add('hidden'));
-
-    // Settings
-    const openSettings = () => document.getElementById('modal-settings').classList.remove('hidden');
-    document.getElementById('btn-open-settings').addEventListener('click', openSettings);
-    document.getElementById('btn-hud-settings').addEventListener('click', openSettings);
-    document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
-
-    document.getElementById('setting-volume').addEventListener('input', e => {
-      Sound.volume = e.target.value / 100;
-      document.getElementById('setting-vol-val').textContent = `${e.target.value}%`;
-    });
-    document.getElementById('setting-mute').addEventListener('click', e => {
-      Sound.muted = !Sound.muted;
-      e.target.textContent = Sound.muted ? 'Đang tắt' : 'Đang bật';
-      e.target.className = Sound.muted ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white' : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white';
-    });
-    document.getElementById('setting-brightness').addEventListener('input', e => {
-      state.brightness = e.target.value / 100;
-      document.getElementById('setting-bright-val').textContent = `${e.target.value}%`;
-    });
-    document.querySelectorAll('.light-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.lightPreset = btn.dataset.light;
-        document.querySelectorAll('.light-preset').forEach(b => b.className = 'light-preset py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800');
-        btn.className = 'light-preset py-2 rounded-xl text-xs font-bold bg-amber-500 text-white';
-      });
-    });
-
-    // Return to Lobby
-    document.getElementById('btn-hud-lobby').addEventListener('click', () => {
-      state.mode = 'lobby';
-      document.getElementById('game-hud').classList.add('hidden');
-      document.getElementById('lobby-screen').classList.remove('hidden');
-    });
-
-    // Next Round / Retry
-    document.getElementById('btn-next-round').addEventListener('click', () => {
-      document.getElementById('modal-round-clear').classList.add('hidden');
-      if (state.round >= state.maxRounds) {
-        state.mode = 'lobby';
-        document.getElementById('game-hud').classList.add('hidden');
-        document.getElementById('lobby-screen').classList.remove('hidden');
-      } else {
-        applyPartnerMesh();
-        state.mode = 'playing';
-        setupRound(state.round + 1);
-      }
-    });
-    document.getElementById('btn-retry-round').addEventListener('click', () => {
-      document.getElementById('modal-gameover').classList.add('hidden');
-      state.mode = 'playing';
-      setupRound(state.round);
-    });
-
-    // Boot
-    window.onload = function () {
-      renderSkinsModal();
-      setViewMode(2);
+    window.onload = () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      rebuildPlayerMesh();
+      updateInventoryHUD();
       animate();
     };
   </script>
